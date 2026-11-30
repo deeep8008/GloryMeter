@@ -20,9 +20,7 @@ export function extractPlaylistId(url: string): string | null {
 }
 
 /**
- * Fetch playlist info and videos using YouTube oEmbed + noembed as fallback
- * Since we don't want to require an API key, we'll use a creative approach:
- * Parse the playlist page or use the invidious API
+ * Fetch playlist info and videos using YouTube Invidious public APIs
  */
 export async function fetchPlaylistData(playlistId: string): Promise<{
   title: string;
@@ -30,7 +28,6 @@ export async function fetchPlaylistData(playlistId: string): Promise<{
   thumbnail: string;
   videos: Video[];
 }> {
-  // Try using Invidious public API (no key needed)
   const instances = [
     "https://inv.nadeko.net",
     "https://invidious.fdn.fr",
@@ -57,7 +54,8 @@ export async function fetchPlaylistData(playlistId: string): Promise<{
           thumbnail:
             v.videoThumbnails?.[0]?.url ||
             `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
-          duration: formatDuration(v.lengthSeconds),
+          duration: formatDuration(v.lengthSeconds || 0),
+          durationSeconds: v.lengthSeconds || 0,
           position: i + 1,
           completed: false,
         })
@@ -84,7 +82,7 @@ export async function fetchPlaylistData(playlistId: string): Promise<{
   );
 }
 
-function formatDuration(seconds: number): string {
+export function formatDuration(seconds: number): string {
   if (!seconds || seconds <= 0) return "0:00";
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
@@ -95,23 +93,55 @@ function formatDuration(seconds: number): string {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-/**
- * Generate a unique ID
- */
+export function parseDurationToSeconds(duration: string): number {
+  if (!duration) return 0;
+  const parts = duration.split(":").map(Number);
+  if (parts.length === 3) {
+    return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+  } else if (parts.length === 2) {
+    return (parts[0] * 60) + parts[1];
+  }
+  return 0;
+}
+
+export function formatTotalTime(totalSeconds: number): string {
+  if (!totalSeconds || totalSeconds <= 0) return "0m";
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  if (h > 0) {
+    return `${h}h ${m}m`;
+  }
+  return `${m}m`;
+}
+
+export function calculatePlaylistWatchTime(videos: Video[]) {
+  let completedSeconds = 0;
+  let totalSeconds = 0;
+
+  for (const v of videos) {
+    const sec = v.durationSeconds || parseDurationToSeconds(v.duration);
+    totalSeconds += sec;
+    if (v.completed) {
+      completedSeconds += sec;
+    }
+  }
+
+  return {
+    completedSeconds,
+    totalSeconds,
+    completedFormatted: formatTotalTime(completedSeconds),
+    totalFormatted: formatTotalTime(totalSeconds),
+  };
+}
+
 export function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-/**
- * Get today's date as YYYY-MM-DD
- */
 export function getTodayDate(): string {
   return new Date().toISOString().split("T")[0];
 }
 
-/**
- * Calculate days remaining
- */
 export function getDaysRemaining(createdAt: string, targetDays: number): number {
   const created = new Date(createdAt);
   const deadline = new Date(created);
@@ -123,9 +153,6 @@ export function getDaysRemaining(createdAt: string, targetDays: number): number 
   return Math.max(0, diff);
 }
 
-/**
- * Calculate days elapsed since creation
- */
 export function getDaysElapsed(createdAt: string): number {
   const created = new Date(createdAt);
   const now = new Date();

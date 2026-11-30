@@ -3,9 +3,11 @@ export interface Video {
   title: string;
   thumbnail: string;
   duration: string;
+  durationSeconds?: number;
   position: number;
   completed: boolean;
   completedAt?: string; // ISO date string
+  note?: string; // 1-line brain dump / key takeaway
 }
 
 export interface Playlist {

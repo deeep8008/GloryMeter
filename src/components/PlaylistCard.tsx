@@ -9,7 +9,8 @@ import {
   ChevronRight,
   Trash2,
 } from "lucide-react";
-import { getDaysRemaining, getDaysElapsed } from "@/lib/youtube";
+import { getDaysRemaining, getDaysElapsed, calculatePlaylistWatchTime } from "@/lib/youtube";
+import { getRankInfo } from "@/lib/rank";
 
 interface PlaylistCardProps {
   playlist: Playlist;
@@ -27,7 +28,15 @@ export default function PlaylistCard({
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
   const daysRemaining = getDaysRemaining(playlist.createdAt, playlist.targetDays);
   const daysElapsed = getDaysElapsed(playlist.createdAt);
-  const isComplete = completed === total;
+  const isComplete = completed === total && total > 0;
+
+  // RPG Rank
+  const { currentTier } = getRankInfo(percent);
+
+  // Watch Time
+  const { completedFormatted, totalFormatted } = calculatePlaylistWatchTime(
+    playlist.videos
+  );
 
   // Calculate if on track
   const expectedProgress = Math.min(
@@ -36,7 +45,7 @@ export default function PlaylistCard({
   );
   const isAhead = completed >= expectedProgress;
 
-  // Calculate streak (consecutive days with completions)
+  // Streak
   const todayStr = new Date().toISOString().split("T")[0];
   const completionDates = playlist.videos
     .filter((v) => v.completed && v.completedAt)
@@ -56,7 +65,7 @@ export default function PlaylistCard({
 
   return (
     <div
-      className={`glass rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:border-accent/30 hover:scale-[1.01] group fade-in ${
+      className={`glass rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:border-accent/40 hover:scale-[1.01] group fade-in ${
         isComplete ? "border-success/30 glow-success" : ""
       }`}
       onClick={() => onSelect(playlist.id)}
@@ -68,10 +77,17 @@ export default function PlaylistCard({
             <img
               src={playlist.thumbnail}
               alt={playlist.title}
-              className="w-14 h-10 rounded-lg object-cover flex-shrink-0"
+              className="w-14 h-10 rounded-lg object-cover flex-shrink-0 border border-white/10"
             />
           )}
           <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-0.5">
+              <span
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${currentTier.bg} ${currentTier.border} ${currentTier.color}`}
+              >
+                {currentTier.icon} {currentTier.title}
+              </span>
+            </div>
             <h3 className="font-semibold text-text-primary truncate text-sm">
               {playlist.title}
             </h3>
@@ -87,6 +103,7 @@ export default function PlaylistCard({
               }
             }}
             className="p-1.5 rounded-lg hover:bg-danger/10 text-text-muted hover:text-danger transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
+            title="Delete playlist"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -131,7 +148,7 @@ export default function PlaylistCard({
           <div className="flex items-center gap-1.5 text-xs">
             <Clock className="w-3.5 h-3.5 text-text-muted" />
             <span className="text-text-secondary">
-              {isComplete ? "Done!" : `${daysRemaining}d left`}
+              {completedFormatted} / {totalFormatted}
             </span>
           </div>
 

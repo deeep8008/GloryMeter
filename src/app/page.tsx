@@ -6,7 +6,8 @@ import { getPlaylists, deletePlaylist as removePlaylist } from "@/lib/store";
 import AddPlaylist from "@/components/AddPlaylist";
 import PlaylistCard from "@/components/PlaylistCard";
 import PlaylistView from "@/components/PlaylistView";
-import { Plus, Trophy, Zap, X } from "lucide-react";
+import { Plus, Trophy, Zap, X, Clock } from "lucide-react";
+import { formatTotalTime, parseDurationToSeconds } from "@/lib/youtube";
 
 export default function Home() {
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -67,8 +68,18 @@ export default function Home() {
   );
   const totalVideos = playlists.reduce((sum, p) => sum + p.totalVideos, 0);
   const completedPlaylists = playlists.filter(
-    (p) => p.videos.filter((v) => v.completed).length === p.totalVideos
+    (p) => p.totalVideos > 0 && p.videos.filter((v) => v.completed).length === p.totalVideos
   ).length;
+
+  const totalConqueredSeconds = playlists.reduce((sum, p) => {
+    return (
+      sum +
+      p.videos
+        .filter((v) => v.completed)
+        .reduce((vSum, v) => vSum + (v.durationSeconds || parseDurationToSeconds(v.duration)), 0)
+    );
+  }, 0);
+  const totalConqueredFormatted = formatTotalTime(totalConqueredSeconds);
 
   return (
     <main className="min-h-screen p-4 md:p-8">
@@ -92,7 +103,7 @@ export default function Home() {
 
         {/* Global Stats */}
         {playlists.length > 0 && (
-          <div className="grid grid-cols-3 gap-3 mb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
             <div className="glass rounded-xl p-4 text-center">
               <p className="text-2xl font-black text-accent">{playlists.length}</p>
               <p className="text-xs text-text-muted">Playlists</p>
@@ -107,8 +118,17 @@ export default function Home() {
               <p className="text-xs text-text-muted">Videos Done</p>
             </div>
             <div className="glass rounded-xl p-4 text-center">
+              <div className="flex items-center justify-center gap-1">
+                <Clock className="w-4 h-4 text-purple-400" />
+                <p className="text-2xl font-black text-purple-400">
+                  {totalConqueredFormatted}
+                </p>
+              </div>
+              <p className="text-xs text-text-muted">Hours Conquered</p>
+            </div>
+            <div className="glass rounded-xl p-4 text-center">
               <div className="flex items-center justify-center gap-1.5">
-                <Trophy className="w-5 h-5 text-warning" />
+                <Trophy className="w-4 h-4 text-warning" />
                 <p className="text-2xl font-black text-warning">
                   {completedPlaylists}
                 </p>
