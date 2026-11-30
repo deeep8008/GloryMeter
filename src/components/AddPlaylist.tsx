@@ -40,7 +40,7 @@ export default function AddPlaylist({ onAdd }: AddPlaylistProps) {
         channelTitle: data.channelTitle,
         thumbnail: data.thumbnail,
         videoCount: data.videos.length,
-        playlistId,
+        playlistId: data.playlistId || playlistId,
       });
       setStep("config");
     } catch (e) {

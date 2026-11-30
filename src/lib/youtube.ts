@@ -20,66 +20,38 @@ export function extractPlaylistId(url: string): string | null {
 }
 
 /**
- * Fetch playlist info and videos using YouTube Invidious public APIs
+ * Fetch playlist info and videos using our reliable internal Next.js API route
  */
 export async function fetchPlaylistData(playlistId: string): Promise<{
   title: string;
   channelTitle: string;
   thumbnail: string;
   videos: Video[];
+  playlistId?: string;
 }> {
-  const instances = [
-    "https://inv.nadeko.net",
-    "https://invidious.fdn.fr",
-    "https://vid.puffyan.us",
-    "https://invidious.nerdvpn.de",
-  ];
+  try {
+    const res = await fetch(`/api/playlist?id=${encodeURIComponent(playlistId)}`);
+    const data = await res.json();
 
-  let lastError: Error | null = null;
-
-  for (const instance of instances) {
-    try {
-      const res = await fetch(
-        `${instance}/api/v1/playlists/${playlistId}?fields=title,author,authorThumbnails,videos`,
-        { signal: AbortSignal.timeout(8000) }
-      );
-      if (!res.ok) continue;
-
-      const data = await res.json();
-
-      const videos: Video[] = (data.videos || []).map(
-        (v: { videoId: string; title: string; videoThumbnails?: { url: string }[]; lengthSeconds: number }, i: number) => ({
-          id: v.videoId,
-          title: v.title,
-          thumbnail:
-            v.videoThumbnails?.[0]?.url ||
-            `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
-          duration: formatDuration(v.lengthSeconds || 0),
-          durationSeconds: v.lengthSeconds || 0,
-          position: i + 1,
-          completed: false,
-        })
-      );
-
-      return {
-        title: data.title || "Unknown Playlist",
-        channelTitle: data.author || "Unknown Channel",
-        thumbnail:
-          videos.length > 0
-            ? `https://i.ytimg.com/vi/${videos[0].id}/mqdefault.jpg`
-            : "",
-        videos,
-      };
-    } catch (e) {
-      lastError = e as Error;
-      continue;
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to fetch playlist");
     }
-  }
 
-  throw new Error(
-    lastError?.message ||
-      "Could not fetch playlist data. Please check the URL and try again."
-  );
+    if (!data.videos || data.videos.length === 0) {
+      throw new Error("No videos found in this playlist.");
+    }
+
+    return {
+      title: data.title || "Untitled Playlist",
+      channelTitle: data.channelTitle || "Unknown Channel",
+      thumbnail: data.thumbnail || (data.videos[0] ? `https://i.ytimg.com/vi/${data.videos[0].id}/mqdefault.jpg` : ""),
+      videos: data.videos,
+      playlistId: data.playlistId || playlistId,
+    };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to fetch playlist";
+    throw new Error(message);
+  }
 }
 
 export function formatDuration(seconds: number): string {
