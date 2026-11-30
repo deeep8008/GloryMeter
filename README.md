@@ -111,8 +111,3 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 👉 **[https://glorymeter.vercel.app](https://glorymeter.vercel.app)**
 
----
-
-## 📄 License
-
-MIT License — Feel free to fork, customize, and track your grind!
