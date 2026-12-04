@@ -150,7 +150,7 @@ export default function PlaylistView({
         particleCount: 50,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ["#ffffff", "#d4d4d8", "#71717a"],
+        colors: ["#00F0FF", "#00FF9D", "#F8FAFC"],
       });
     } catch {
       // Ignore if confetti fails
@@ -168,14 +168,14 @@ export default function PlaylistView({
           angle: 60,
           spread: 55,
           origin: { x: 0 },
-          colors: ["#ffffff", "#e4e4e7", "#a1a1aa", "#52525b"],
+          colors: ["#00F0FF", "#00FF9D", "#F8FAFC", "#8B9EB3"],
         });
         confetti({
           particleCount: 5,
           angle: 120,
           spread: 55,
           origin: { x: 1 },
-          colors: ["#ffffff", "#e4e4e7", "#a1a1aa", "#52525b"],
+          colors: ["#00F0FF", "#00FF9D", "#F8FAFC", "#8B9EB3"],
         });
 
         if (Date.now() < end) {
@@ -309,13 +309,13 @@ export default function PlaylistView({
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={() => setShowKnowledgeVault(true)}
-            className="px-3 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border text-text-primary text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-[#0E151F] hover:bg-[#141E2B] border border-[#1B2838] hover:border-[#00F0FF]/50 text-[#F8FAFC] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="View all your study notes"
           >
-            <Brain className="w-3.5 h-3.5" />
+            <Brain className="w-3.5 h-3.5 text-[#00F0FF]" />
             <span className="hidden sm:inline">Vault</span>
             {totalNotesCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-white text-black text-[10px] flex items-center justify-center font-bold">
+              <span className="w-4 h-4 rounded-full bg-[#00F0FF] text-[#070B10] text-[10px] flex items-center justify-center font-bold">
                 {totalNotesCount}
               </span>
             )}
@@ -323,7 +323,7 @@ export default function PlaylistView({
 
           <button
             onClick={() => setShowProofCard(true)}
-            className="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-dim text-background text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_16px_rgba(0,240,255,0.2)]"
             title="Generate shareable trophy graphic"
           >
             <Share2 className="w-3.5 h-3.5" />
@@ -339,20 +339,20 @@ export default function PlaylistView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-3">
             <div
-              className={`w-12 h-12 rounded-xl ${currentTier.bg} border ${currentTier.border} flex items-center justify-center text-sm font-mono font-bold text-white flex-shrink-0`}
+              className={`w-12 h-12 rounded-xl ${currentTier.bg} border ${currentTier.border} flex items-center justify-center text-sm font-mono font-bold text-[#F8FAFC] flex-shrink-0`}
             >
               {currentTier.icon}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] uppercase font-mono font-bold tracking-widest px-2 py-0.5 rounded bg-white/10 text-text-primary">
+                <span className="text-[10px] uppercase font-mono font-bold tracking-widest px-2 py-0.5 rounded bg-[#070B10] border border-[#1B2838] text-[#00F0FF]">
                   Rank {currentTier.rank}
                 </span>
                 <h3 className={`text-base font-black ${currentTier.color}`}>
                   {currentTier.title}
                 </h3>
               </div>
-              <p className="text-xs text-text-muted mt-0.5 italic">
+              <p className="text-xs text-[#8B9EB3] mt-0.5 italic">
                 &quot;{currentTier.motto}&quot;
               </p>
             </div>
@@ -362,18 +362,18 @@ export default function PlaylistView({
           <div className="sm:text-right">
             {nextTier ? (
               <div>
-                <p className="text-xs text-text-muted">
+                <p className="text-xs text-[#8B9EB3]">
                   Next Tier:{" "}
-                  <span className="font-semibold text-text-primary">
+                  <span className="font-semibold text-[#F8FAFC]">
                     {nextTier.title} ({nextTier.minPercent}%)
                   </span>
                 </p>
-                <p className="text-[11px] text-zinc-300 mt-0.5">
+                <p className="text-[11px] text-[#00F0FF] mt-0.5">
                   {percentToNext}% progress toward next rank
                 </p>
               </div>
             ) : (
-              <span className="text-xs font-bold text-white flex items-center sm:justify-end gap-1">
+              <span className="text-xs font-bold text-[#00FF9D] flex items-center sm:justify-end gap-1">
                 <Sparkles className="w-3.5 h-3.5" /> Max Rank Achieved
               </span>
             )}
@@ -413,15 +413,19 @@ export default function PlaylistView({
       {/* Overall Progress Bar */}
       <div className="glass rounded-2xl p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-sm text-text-secondary">Overall Mastery</span>
+          <span className="text-sm text-[#8B9EB3]">Overall Mastery</span>
           <span className="text-2xl font-black gradient-text">{percent}%</span>
         </div>
-        <div className="relative h-4 bg-background rounded-full overflow-hidden">
+        <div className="relative h-4 bg-[#070B10] rounded-full overflow-hidden">
           <div
-            className="absolute left-0 top-0 h-full rounded-full transition-all duration-700 bg-gradient-to-r from-zinc-400 to-white"
+            className={`absolute left-0 top-0 h-full rounded-full transition-all duration-700 ${
+              isComplete
+                ? "bg-[#00FF9D]"
+                : "bg-gradient-to-r from-[#00F0FF] to-[#00FF9D]"
+            }`}
             style={{ width: `${percent}%` }}
           />
-          {!isComplete && (
+          {!isComplete && percent > 0 && (
             <div
               className="absolute top-0 h-full shimmer rounded-full"
               style={{ width: `${percent}%` }}
@@ -430,7 +434,7 @@ export default function PlaylistView({
           {/* Expected progress indicator marker */}
           {!isComplete && (
             <div
-              className="absolute top-0 h-full w-0.5 bg-zinc-400/80"
+              className="absolute top-0 h-full w-0.5 bg-[#F8FAFC]/60"
               style={{
                 left: `${Math.round((expectedProgress / total) * 100)}%`,
               }}
@@ -440,11 +444,15 @@ export default function PlaylistView({
         </div>
 
         <div className="flex items-center justify-between mt-2.5">
-          <span className="text-xs text-text-muted">
+          <span
+            className={`text-xs font-medium ${
+              isAhead ? "text-[#00FF9D]" : "text-[#8B9EB3]"
+            }`}
+          >
             {isAhead ? "Ahead of target schedule" : "Push harder"}
           </span>
           {!isComplete && (
-            <span className="text-xs text-text-muted">
+            <span className="text-xs text-[#8B9EB3]">
               Need ~{neededPerDay}/day to finish on time ({daysRemaining}d left)
             </span>
           )}
@@ -456,7 +464,7 @@ export default function PlaylistView({
         {!isComplete && (
           <button
             onClick={() => markTodayBatch(playlist.videosPerDay)}
-            className="flex-1 py-3 rounded-xl bg-accent hover:bg-accent-dim text-background font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 py-3 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_16px_rgba(0,240,255,0.2)]"
           >
             <Play className="w-4 h-4 fill-current" />
             Log Today ({playlist.videosPerDay} videos)
@@ -466,8 +474,8 @@ export default function PlaylistView({
           onClick={() => setShowStats(!showStats)}
           className={`px-4 py-3 rounded-xl border text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
             showStats
-              ? "bg-surface-hover border-border-bright text-white"
-              : "bg-surface border-border text-text-secondary"
+              ? "bg-[#0E151F] border-[#00F0FF]/50 text-[#00F0FF]"
+              : "bg-[#0E151F] border-[#1B2838] text-[#8B9EB3]"
           }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -487,18 +495,18 @@ export default function PlaylistView({
 
       {/* Completion Banner */}
       {isComplete && (
-        <div className="glass rounded-2xl p-8 mb-6 text-center glow-success fade-in relative overflow-hidden">
-          <Trophy className="w-16 h-16 text-white mx-auto mb-4 animate-bounce" />
-          <h2 className="text-2xl font-black text-white mb-2">
+        <div className="glass rounded-2xl p-8 mb-6 text-center border-[#00FF9D] glow-success fade-in relative overflow-hidden">
+          <Trophy className="w-16 h-16 text-[#00FF9D] mx-auto mb-4 animate-bounce" />
+          <h2 className="text-2xl font-black text-[#00FF9D] mb-2">
             GLORY ACHIEVED
           </h2>
-          <p className="text-text-secondary text-sm max-w-md mx-auto mb-5">
+          <p className="text-[#8B9EB3] text-sm max-w-md mx-auto mb-5">
             You conquered all {total} videos ({totalFormatted} of study time) in{" "}
             {daysElapsed} days!
           </p>
           <button
             onClick={() => setShowProofCard(true)}
-            className="px-6 py-2.5 rounded-xl bg-accent hover:bg-accent-dim text-background font-bold text-sm transition-all inline-flex items-center gap-2 cursor-pointer"
+            className="px-6 py-2.5 rounded-xl bg-[#00FF9D] hover:bg-[#00D986] text-[#070B10] font-bold text-sm transition-all inline-flex items-center gap-2 cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
             Claim & Share Proof of Grind
@@ -509,16 +517,16 @@ export default function PlaylistView({
       {/* Filter + Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E7187]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search videos or personal notes..."
-            className="w-full bg-surface border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright transition-all"
+            className="w-full bg-[#0E151F] border border-[#1B2838] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF] transition-all"
           />
         </div>
-        <div className="flex gap-1 bg-surface rounded-xl p-1 border border-border overflow-x-auto">
+        <div className="flex gap-1 bg-[#0E151F] rounded-xl p-1 border border-[#1B2838] overflow-x-auto">
           {(
             [
               { key: "all", label: "All" },
@@ -531,10 +539,10 @@ export default function PlaylistView({
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                 filter === f.key
-                  ? "bg-accent text-background"
-                  : "text-text-muted hover:text-text-secondary"
+                  ? "bg-[#00F0FF] text-[#070B10]"
+                  : "text-[#8B9EB3] hover:text-[#F8FAFC]"
               }`}
             >
               {f.label}
@@ -613,8 +621,8 @@ function VideoRow({
     <div
       className={`rounded-xl border transition-all p-3 ${
         video.completed
-          ? "bg-surface border-zinc-700/80"
-          : "bg-surface/60 border-border/70 hover:border-border-bright"
+          ? "bg-[#0E151F] border-[#00FF9D]/30"
+          : "bg-[#0B1017] border-[#1B2838] hover:border-[#273A50]"
       }`}
     >
       <div className="flex items-center gap-3">
@@ -628,14 +636,14 @@ function VideoRow({
           title={video.completed ? "Mark incomplete" : "Mark complete"}
         >
           {video.completed ? (
-            <CheckCircle2 className="w-5 h-5 text-white check-pop" />
+            <CheckCircle2 className="w-5 h-5 text-[#00FF9D] check-pop" />
           ) : (
-            <Circle className="w-5 h-5 text-text-muted hover:text-white transition-colors" />
+            <Circle className="w-5 h-5 text-[#5E7187] hover:text-[#00F0FF] transition-colors" />
           )}
         </button>
 
         {/* Position */}
-        <span className="text-xs text-text-muted w-6 text-right flex-shrink-0 font-mono">
+        <span className="text-xs text-[#5E7187] w-6 text-right flex-shrink-0 font-mono">
           {video.position}
         </span>
 
@@ -644,8 +652,8 @@ function VideoRow({
           <p
             className={`text-sm cursor-pointer truncate ${
               video.completed
-                ? "text-text-muted line-through"
-                : "text-text-primary"
+                ? "text-[#8B9EB3] line-through"
+                : "text-[#F8FAFC]"
             }`}
           >
             {video.title}
@@ -653,7 +661,7 @@ function VideoRow({
         </div>
 
         {/* Duration */}
-        <span className="text-xs text-text-muted flex-shrink-0 font-mono">
+        <span className="text-xs text-[#5E7187] flex-shrink-0 font-mono">
           {video.duration}
         </span>
 
@@ -665,8 +673,8 @@ function VideoRow({
           }}
           className={`p-1.5 rounded-lg transition-all flex-shrink-0 cursor-pointer ${
             video.note
-              ? "text-white bg-zinc-800 hover:bg-zinc-700"
-              : "text-text-muted hover:text-text-primary hover:bg-surface-hover"
+              ? "text-[#00F0FF] bg-[#00F0FF]/10 hover:bg-[#00F0FF]/20"
+              : "text-[#5E7187] hover:text-[#F8FAFC] hover:bg-[#141E2B]"
           }`}
           title={video.note ? "Edit Takeaway Note" : "Add 1-Line Takeaway"}
         >
@@ -691,7 +699,7 @@ function VideoRow({
 
       {/* Note view/edit section */}
       {(editingNote || video.note) && (
-        <div className="mt-2.5 pt-2 border-t border-white/[0.04] pl-9 pr-2">
+        <div className="mt-2.5 pt-2 border-t border-[#1B2838] pl-9 pr-2">
           {editingNote ? (
             <div className="flex items-center gap-2">
               <input
@@ -700,18 +708,18 @@ function VideoRow({
                 onChange={(e) => setNoteText(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSaveNote()}
                 placeholder="Write a 1-line key takeaway... (e.g. '0/1 Knapsack recurrence')"
-                className="flex-1 bg-background border border-border rounded-lg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+                className="flex-1 bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-1.5 text-xs text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
                 autoFocus
               />
               <button
                 onClick={handleSaveNote}
-                className="px-2.5 py-1.5 rounded-lg bg-accent text-background text-xs font-bold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-[#00F0FF] text-[#070B10] text-xs font-bold cursor-pointer"
               >
                 Save
               </button>
               <button
                 onClick={() => setEditingNote(false)}
-                className="px-2 py-1.5 text-xs text-text-muted hover:text-text-secondary cursor-pointer"
+                className="px-2 py-1.5 text-xs text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
               >
                 Cancel
               </button>
@@ -719,10 +727,10 @@ function VideoRow({
           ) : (
             <div
               onClick={() => setEditingNote(true)}
-              className="flex items-center gap-2 text-xs text-zinc-200 font-mono bg-zinc-900/80 border border-zinc-800 rounded-lg px-2.5 py-1 cursor-pointer hover:border-zinc-600 transition-colors"
+              className="flex items-center gap-2 text-xs text-[#F8FAFC] font-mono bg-[#070B10] border border-[#1B2838] rounded-lg px-2.5 py-1 cursor-pointer hover:border-[#00F0FF]/50 transition-colors"
               title="Click to edit"
             >
-              <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold">
+              <span className="text-[10px] text-[#00F0FF] uppercase tracking-wider font-bold">
                 Note:
               </span>
               <span className="truncate flex-1">{video.note}</span>
@@ -748,9 +756,9 @@ function StatCard({
   accent: string;
 }) {
   const colorMap: Record<string, string> = {
-    accent: "text-white border-border bg-surface",
-    success: "text-zinc-100 border-zinc-700 bg-zinc-900/70",
-    warning: "text-zinc-200 border-border bg-surface",
+    accent: "text-[#00F0FF] border-[#1B2838] bg-[#0E151F]",
+    success: "text-[#00FF9D] border-[#1B2838] bg-[#0E151F]",
+    warning: "text-[#00F0FF] border-[#1B2838] bg-[#0E151F]",
     danger: "text-danger border-danger/20 bg-danger/5",
   };
   const cls = colorMap[accent] || colorMap.accent;

@@ -300,7 +300,7 @@ export default function DsaTopicTreeView({
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={onBack}
-            className="p-2 rounded-xl bg-surface border border-border hover:border-border-bright text-text-secondary hover:text-text-primary transition-colors cursor-pointer flex-shrink-0"
+            className="p-2 rounded-xl bg-[#0E151F] border border-[#1B2838] hover:border-[#00F0FF]/50 text-[#8B9EB3] hover:text-[#F8FAFC] transition-colors cursor-pointer flex-shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -312,12 +312,12 @@ export default function DsaTopicTreeView({
                   value={topicTitleDraft}
                   onChange={(e) => setTopicTitleDraft(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSaveTopicTitle()}
-                  className="bg-surface border border-border-bright rounded-lg px-3 py-1 text-base font-bold text-text-primary focus:outline-none"
+                  className="bg-[#0E151F] border border-[#00F0FF] rounded-lg px-3 py-1 text-base font-bold text-[#F8FAFC] focus:outline-none"
                   autoFocus
                 />
                 <button
                   onClick={handleSaveTopicTitle}
-                  className="px-2.5 py-1 rounded-lg bg-accent text-background text-xs font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#00F0FF] text-[#070B10] text-xs font-bold cursor-pointer"
                 >
                   Save
                 </button>
@@ -326,14 +326,14 @@ export default function DsaTopicTreeView({
                     setTopicTitleDraft(topic.title);
                     setEditingTopicTitle(false);
                   }}
-                  className="px-2 py-1 text-xs text-text-muted hover:text-text-primary cursor-pointer"
+                  className="px-2 py-1 text-xs text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
                 >
                   Cancel
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-text-primary truncate">
+                <h1 className="text-xl font-bold text-[#F8FAFC] truncate">
                   {topic.title}
                 </h1>
                 <button
@@ -341,31 +341,33 @@ export default function DsaTopicTreeView({
                     setTopicTitleDraft(topic.title);
                     setEditingTopicTitle(true);
                   }}
-                  className="p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
+                  className="p-1 rounded-lg text-[#5E7187] hover:text-[#00F0FF] hover:bg-[#141E2B] transition-colors cursor-pointer"
                   title="Rename topic"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
               </div>
             )}
-            <p className="text-xs text-text-muted">
+            <p className="text-xs text-[#8B9EB3]">
               Click any pattern node to open full problem view & DP state notes
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5 flex-shrink-0">
-          <div className="px-3 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-secondary flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-zinc-200" />
+          <div className="px-3 py-2 rounded-xl bg-[#0E151F] border border-[#1B2838] text-xs font-semibold text-[#8B9EB3] flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#00FF9D]" />
             <span>
               {stats.solved} / {stats.target}
             </span>
-            <span className="text-white font-bold">({stats.percent}%)</span>
+            <span className="text-[#00F0FF] font-bold font-mono">
+              ({stats.percent}%)
+            </span>
           </div>
 
           <button
             onClick={openAddNodeModal}
-            className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-dim text-background text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_16px_rgba(0,240,255,0.2)]"
           >
             <Plus className="w-4 h-4" />
             Add Pattern Branch
@@ -374,7 +376,7 @@ export default function DsaTopicTreeView({
       </div>
 
       {/* Tree Roadmap Canvas */}
-      <div className="glass rounded-3xl p-5 sm:p-8 border border-border-bright/70 overflow-x-auto">
+      <div className="rounded-3xl bg-[#0B1017]/90 border border-[#1B2838] p-5 sm:p-8 overflow-x-auto">
         <div
           ref={canvasRef}
           className="relative min-w-[640px] flex flex-col items-center gap-14 py-4"
@@ -384,79 +386,83 @@ export default function DsaTopicTreeView({
             className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
             aria-hidden="true"
           >
-            {edges.map((edge) => (
-              <g key={edge.id}>
-                <path
-                  d={edge.d}
-                  fill="none"
-                  stroke={
-                    edge.highlighted
-                      ? "#fafafa"
-                      : edge.active
-                      ? "#a1a1aa"
-                      : "#27272a"
-                  }
-                  strokeWidth={edge.highlighted ? 2.4 : edge.active ? 2 : 1.5}
-                  strokeDasharray={
-                    edge.active || edge.highlighted ? undefined : "5 5"
-                  }
-                  className="transition-all duration-300"
+            <defs>
+              <filter id="cyanEdgeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow
+                  dx="0"
+                  dy="0"
+                  stdDeviation="2.5"
+                  floodColor="#00F0FF"
+                  floodOpacity="0.45"
                 />
-                <circle
-                  cx={edge.x1}
-                  cy={edge.y1}
-                  r={3}
-                  fill={
-                    edge.highlighted
-                      ? "#fafafa"
-                      : edge.active
-                      ? "#a1a1aa"
-                      : "#3f3f46"
-                  }
-                />
-                <circle
-                  cx={edge.x2}
-                  cy={edge.y2}
-                  r={3}
-                  fill={
-                    edge.highlighted
-                      ? "#fafafa"
-                      : edge.active
-                      ? "#fafafa"
-                      : "#3f3f46"
-                  }
-                />
-              </g>
-            ))}
+              </filter>
+            </defs>
+            {edges.map((edge) => {
+              const isGlowing = edge.active || edge.highlighted;
+              return (
+                <g
+                  key={edge.id}
+                  filter={isGlowing ? "url(#cyanEdgeGlow)" : undefined}
+                >
+                  <path
+                    d={edge.d}
+                    fill="none"
+                    stroke={isGlowing ? "#00F0FF" : "#1E293B"}
+                    strokeWidth={edge.highlighted ? 2.5 : edge.active ? 2.1 : 1.5}
+                    strokeDasharray={isGlowing ? undefined : "5 5"}
+                    className="transition-all duration-300"
+                  />
+                  <circle
+                    cx={edge.x1}
+                    cy={edge.y1}
+                    r={3}
+                    fill={isGlowing ? "#00F0FF" : "#1E293B"}
+                  />
+                  <circle
+                    cx={edge.x2}
+                    cy={edge.y2}
+                    r={3}
+                    fill={isGlowing ? "#00F0FF" : "#1E293B"}
+                  />
+                </g>
+              );
+            })}
           </svg>
 
-          {/* Tier 0: Topic Root Node */}
+          {/* Tier 0: Topic Root Node with subtle Cyber-Cyan radial spotlight */}
           <div className="relative z-10 flex justify-center w-full">
+            <div
+              className="pointer-events-none absolute -inset-8 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(0, 240, 255, 0.06) 0%, transparent 65%)",
+              }}
+            />
             <div
               ref={setNodeRef(ROOT_NODE_ID)}
               onMouseEnter={() => setHoveredNodeId(ROOT_NODE_ID)}
               onMouseLeave={() => setHoveredNodeId(null)}
-              className="w-72 rounded-2xl bg-[#141418] border-2 border-zinc-400/70 p-4 shadow-[0_0_28px_rgba(255,255,255,0.06)]"
+              className="relative w-72 rounded-2xl bg-[#0E151F] border border-[#00F0FF] p-4 shadow-[0_0_16px_rgba(0,240,255,0.15)]"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] uppercase tracking-widest font-mono font-bold text-zinc-300 flex items-center gap-1.5">
-                  <GitBranch className="w-3.5 h-3.5 text-white" />
+                <span className="text-[10px] uppercase tracking-widest font-mono font-bold text-[#00F0FF] flex items-center gap-1.5">
+                  <GitBranch className="w-3.5 h-3.5 text-[#00F0FF]" />
                   Root Topic
                 </span>
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-bold font-mono text-[#00FF9D]">
                   {stats.percent}%
                 </span>
               </div>
-              <h2 className="text-base font-extrabold text-text-primary truncate mb-2">
+              <h2 className="text-base font-extrabold text-[#F8FAFC] truncate mb-2">
                 {topic.title}
               </h2>
-              <div className="h-2 bg-background rounded-full overflow-hidden mb-1.5">
+              <div className="h-2 bg-[#070B10] rounded-full overflow-hidden mb-1.5">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-white transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-[#00F0FF] to-[#00FF9D] transition-all duration-500"
                   style={{ width: `${stats.percent}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[11px] text-text-muted">
+              <div className="flex items-center justify-between text-[11px] text-[#8B9EB3]">
                 <span>
                   {stats.solved} / {stats.target} solved
                 </span>
@@ -479,7 +485,15 @@ export default function DsaTopicTreeView({
                   (p) => p.needsRevision
                 ).length;
                 const isSelected = selectedNodeId === node.id;
-                const isDone = solved >= target;
+                const isComplete = pct >= 100;
+                const isInProgress = pct > 0 && pct < 100;
+
+                // State-based node card classes
+                const nodeCardClass = isComplete
+                  ? "bg-[#0E151F] border-[#00FF9D] shadow-[0_0_18px_rgba(0,255,157,0.2)] hover:-translate-y-0.5"
+                  : isInProgress
+                  ? "bg-[#0E151F] border-[#00F0FF] shadow-[0_0_16px_rgba(0,240,255,0.15)] hover:-translate-y-0.5"
+                  : "bg-[#0B1017] border-[#16202C] hover:border-[#273A50] hover:bg-[#0E151F]";
 
                 return (
                   <div
@@ -488,17 +502,19 @@ export default function DsaTopicTreeView({
                     onClick={() => onOpenNode(node.id)}
                     onMouseEnter={() => setHoveredNodeId(node.id)}
                     onMouseLeave={() => setHoveredNodeId(null)}
-                    className={`group relative w-52 rounded-2xl p-3.5 cursor-pointer transition-all duration-200 border ${
-                      isSelected
-                        ? "bg-zinc-900 border-white shadow-[0_0_24px_rgba(255,255,255,0.12)] scale-[1.02]"
-                        : isDone
-                        ? "bg-zinc-900/90 border-zinc-400/70 hover:border-white"
-                        : "bg-[#121216] border-border-bright hover:border-zinc-400 hover:-translate-y-0.5"
+                    className={`group relative w-52 rounded-2xl p-3.5 cursor-pointer transition-all duration-200 border ${nodeCardClass} ${
+                      isSelected ? "scale-[1.02]" : ""
                     }`}
                   >
                     {/* Top row: Pattern name + quick edit/delete */}
                     <div className="flex items-start justify-between gap-2 mb-2.5">
-                      <h3 className="text-sm font-bold text-text-primary leading-snug line-clamp-2">
+                      <h3
+                        className={`text-sm font-bold leading-snug line-clamp-2 ${
+                          isComplete || isInProgress
+                            ? "text-[#F8FAFC]"
+                            : "text-[#8B9EB3] group-hover:text-[#F8FAFC]"
+                        }`}
+                      >
                         {node.name}
                       </h3>
                       <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
@@ -507,7 +523,7 @@ export default function DsaTopicTreeView({
                             e.stopPropagation();
                             openEditNodeModal(node);
                           }}
-                          className="p-1 rounded-md hover:bg-white/10 text-text-muted hover:text-text-primary cursor-pointer"
+                          className="p-1 rounded-md hover:bg-[#141E2B] text-[#8B9EB3] hover:text-[#00F0FF] cursor-pointer"
                           title="Edit pattern branch"
                         >
                           <Pencil className="w-3 h-3" />
@@ -517,7 +533,7 @@ export default function DsaTopicTreeView({
                             e.stopPropagation();
                             handleDeleteNode(node);
                           }}
-                          className="p-1 rounded-md hover:bg-danger/15 text-text-muted hover:text-danger cursor-pointer"
+                          className="p-1 rounded-md hover:bg-danger/15 text-[#8B9EB3] hover:text-danger cursor-pointer"
                           title="Delete pattern branch"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -525,31 +541,61 @@ export default function DsaTopicTreeView({
                       </div>
                     </div>
 
-                    {/* Monochrome Progress Bar */}
-                    <div className="h-2 bg-background rounded-full overflow-hidden mb-2">
+                    {/* State-Based Progress Bar */}
+                    <div
+                      className={`h-2 rounded-full overflow-hidden mb-2 ${
+                        isComplete || isInProgress
+                          ? "bg-[#070B10]"
+                          : "bg-[#16202C]"
+                      }`}
+                    >
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-white transition-all duration-500"
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          isComplete ? "bg-[#00FF9D]" : "bg-[#00F0FF]"
+                        }`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
 
                     {/* Footer metrics */}
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-semibold text-zinc-200">
+                      <span
+                        className={`font-mono font-semibold ${
+                          isComplete
+                            ? "text-[#00FF9D]"
+                            : isInProgress
+                            ? "text-[#00F0FF]"
+                            : "text-[#5E7187]"
+                        }`}
+                      >
                         {solved}/{target}
                       </span>
 
                       <div className="flex items-center gap-2">
-                        {revCount > 0 && (
+                        {isComplete && (
+                          <Star
+                            className="w-3.5 h-3.5 text-[#00FF9D] fill-current"
+                            aria-label="Mastered"
+                          />
+                        )}
+                        {!isComplete && revCount > 0 && (
                           <span
-                            className="flex items-center gap-0.5 text-[10px] font-semibold text-zinc-300"
+                            className="flex items-center gap-0.5 text-[10px] font-semibold text-[#00F0FF]"
                             title={`${revCount} problem(s) marked Needs Revision`}
                           >
                             <Star className="w-3 h-3 fill-current" />
                             {revCount}
                           </span>
                         )}
-                        <span className="text-[11px] text-text-muted">
+                        <span
+                          className={`text-[11px] font-mono font-bold ${
+                            isComplete
+                              ? "text-[#00FF9D]"
+                              : isInProgress
+                              ? "text-[#00F0FF]"
+                              : "text-[#5E7187]"
+                          }`}
+                        >
                           {pct}%
                         </span>
                       </div>
@@ -561,13 +607,13 @@ export default function DsaTopicTreeView({
           ))}
 
           {topic.nodes.length === 0 && (
-            <div className="relative z-10 text-center py-8 text-text-muted">
+            <div className="relative z-10 text-center py-8 text-[#8B9EB3]">
               <p className="text-sm mb-3">
                 No pattern branches yet under {topic.title}.
               </p>
               <button
                 onClick={openAddNodeModal}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] text-xs font-bold cursor-pointer"
               >
                 + Add First Pattern Branch
               </button>
@@ -583,19 +629,19 @@ export default function DsaTopicTreeView({
           onClick={() => setNodeModalOpen(false)}
         >
           <div
-            className="w-full max-w-md bg-[#111114] border border-border-bright rounded-2xl p-6 shadow-2xl"
+            className="w-full max-w-md bg-[#0E151F] border border-[#1B2838] rounded-2xl p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2">
-                <GitBranch className="w-4 h-4 text-white" />
-                <h2 className="text-base font-bold text-text-primary">
+                <GitBranch className="w-4 h-4 text-[#00F0FF]" />
+                <h2 className="text-base font-bold text-[#F8FAFC]">
                   {editingNode ? "Edit Pattern Branch" : "Add Pattern Branch"}
                 </h2>
               </div>
               <button
                 onClick={() => setNodeModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text-primary cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-[#141E2B] text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -603,7 +649,7 @@ export default function DsaTopicTreeView({
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                <label className="block text-xs font-medium text-[#8B9EB3] mb-1.5">
                   Pattern Name
                 </label>
                 <input
@@ -611,13 +657,13 @@ export default function DsaTopicTreeView({
                   value={nodeName}
                   onChange={(e) => setNodeName(e.target.value)}
                   placeholder="e.g. Interval DP, Digit DP, Monotonic Stack"
-                  className="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+                  className="w-full bg-[#070B10] border border-[#1B2838] rounded-xl px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
                   autoFocus
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                <label className="block text-xs font-medium text-[#8B9EB3] mb-1.5">
                   Target Problem Count
                 </label>
                 <input
@@ -630,23 +676,23 @@ export default function DsaTopicTreeView({
                       Math.max(1, parseInt(e.target.value || "1", 10))
                     )
                   }
-                  className="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm text-text-primary focus:outline-none focus:border-border-bright"
+                  className="w-full bg-[#070B10] border border-[#1B2838] rounded-xl px-3.5 py-2.5 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#00F0FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                <label className="block text-xs font-medium text-[#8B9EB3] mb-1.5">
                   Branches From (Parent Nodes)
                 </label>
-                <div className="max-h-44 overflow-y-auto space-y-1.5 bg-background border border-border rounded-xl p-2.5">
-                  <label className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-surface-hover cursor-pointer text-xs text-text-primary">
+                <div className="max-h-44 overflow-y-auto space-y-1.5 bg-[#070B10] border border-[#1B2838] rounded-xl p-2.5">
+                  <label className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#0E151F] cursor-pointer text-xs text-[#F8FAFC]">
                     <input
                       type="checkbox"
                       checked={nodeParents.includes(ROOT_NODE_ID)}
                       onChange={() => toggleParentChoice(ROOT_NODE_ID)}
-                      className="accent-white"
+                      className="accent-[#00F0FF]"
                     />
-                    <span className="font-semibold text-white">
+                    <span className="font-semibold text-[#00F0FF]">
                       Root: {topic.title}
                     </span>
                   </label>
@@ -654,19 +700,19 @@ export default function DsaTopicTreeView({
                   {availableParents.map((p) => (
                     <label
                       key={p.id}
-                      className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-surface-hover cursor-pointer text-xs text-text-secondary"
+                      className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#0E151F] cursor-pointer text-xs text-[#8B9EB3]"
                     >
                       <input
                         type="checkbox"
                         checked={nodeParents.includes(p.id)}
                         onChange={() => toggleParentChoice(p.id)}
-                        className="accent-white"
+                        className="accent-[#00F0FF]"
                       />
                       <span>{p.name}</span>
                     </label>
                   ))}
                 </div>
-                <p className="text-[11px] text-text-muted mt-1.5">
+                <p className="text-[11px] text-[#5E7187] mt-1.5">
                   Curved SVG lines connect automatically from selected parent(s).
                 </p>
               </div>
@@ -675,14 +721,14 @@ export default function DsaTopicTreeView({
             <div className="flex gap-2.5 mt-6">
               <button
                 onClick={() => setNodeModalOpen(false)}
-                className="flex-1 py-2.5 rounded-xl border border-border hover:border-border-bright text-text-secondary text-sm cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl border border-[#1B2838] hover:border-[#273A50] text-[#8B9EB3] text-sm cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveNode}
                 disabled={!nodeName.trim()}
-                className="flex-1 py-2.5 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 text-background text-sm font-bold cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] disabled:opacity-40 text-[#070B10] text-sm font-bold cursor-pointer"
               >
                 {editingNode ? "Save Changes" : "Add Branch"}
               </button>

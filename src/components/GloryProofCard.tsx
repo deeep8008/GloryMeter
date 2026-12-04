@@ -78,11 +78,11 @@ export default function GloryProofCard({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto fade-in">
-      <div className="relative w-full max-w-lg bg-[#111114] border border-border-bright rounded-3xl p-6 shadow-2xl">
+      <div className="relative w-full max-w-lg bg-[#0E151F] border border-[#1B2838] rounded-3xl p-6 shadow-2xl">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-surface hover:bg-surface-hover text-text-muted hover:text-text-primary transition-all cursor-pointer z-10"
+          className="absolute top-4 right-4 p-2 rounded-xl bg-[#070B10] hover:bg-[#141E2B] text-[#8B9EB3] hover:text-[#F8FAFC] transition-all cursor-pointer z-10"
         >
           <X className="w-5 h-5" />
         </button>
@@ -91,23 +91,23 @@ export default function GloryProofCard({
         <div className="overflow-hidden rounded-2xl mb-6">
           <div
             ref={cardRef}
-            className="relative bg-gradient-to-br from-[#141418] via-[#09090b] to-[#18181c] border border-white/15 rounded-2xl p-6 sm:p-8 text-left shadow-2xl"
+            className="relative bg-gradient-to-br from-[#0E151F] via-[#070B10] to-[#0B1017] border border-[#00F0FF]/40 rounded-2xl p-6 sm:p-8 text-left shadow-2xl"
           >
-            {/* Background subtle monochrome glow */}
-            <div className="absolute top-0 right-0 w-48 h-48 bg-white/[0.03] rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/[0.02] rounded-full blur-3xl pointer-events-none" />
+            {/* Background subtle Cyber-Cyan & Mint glow */}
+            <div className="absolute top-0 right-0 w-48 h-48 bg-[#00F0FF]/[0.06] rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#00FF9D]/[0.05] rounded-full blur-3xl pointer-events-none" />
 
             {/* Top Bar: Brand & Rank */}
             <div className="flex items-center justify-between mb-6 relative z-10">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center">
-                  <Zap className="w-4 h-4 text-white" />
+                <div className="w-8 h-8 rounded-lg bg-[#00F0FF]/10 border border-[#00F0FF]/40 flex items-center justify-center">
+                  <Zap className="w-4 h-4 text-[#00F0FF]" />
                 </div>
                 <div>
                   <span className="text-sm font-black tracking-wider gradient-text">
                     GLORYMETER
                   </span>
-                  <p className="text-[10px] text-text-muted tracking-widest uppercase">
+                  <p className="text-[10px] text-[#8B9EB3] tracking-widest uppercase">
                     Proof of Grind
                   </p>
                 </div>
@@ -117,7 +117,7 @@ export default function GloryProofCard({
               <div
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-full border ${currentTier.bg} ${currentTier.border}`}
               >
-                <span className="text-[10px] font-mono text-zinc-400">
+                <span className="text-[10px] font-mono text-[#8B9EB3]">
                   {currentTier.icon}
                 </span>
                 <span className={`text-xs font-bold ${currentTier.color}`}>
@@ -128,35 +128,35 @@ export default function GloryProofCard({
 
             {/* Playlist Title */}
             <div className="mb-6 relative z-10">
-              <h2 className="text-lg sm:text-xl font-bold text-text-primary line-clamp-2 mb-1">
+              <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFC] line-clamp-2 mb-1">
                 {playlist.title}
               </h2>
-              <p className="text-xs text-text-muted">{playlist.channelTitle}</p>
+              <p className="text-xs text-[#8B9EB3]">{playlist.channelTitle}</p>
             </div>
 
             {/* Big Progress Stat */}
-            <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 mb-6 relative z-10">
+            <div className="bg-[#070B10]/90 border border-[#1B2838] rounded-xl p-4 mb-6 relative z-10">
               <div className="flex items-end justify-between mb-2">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider text-text-muted font-mono">
+                  <span className="text-[11px] uppercase tracking-wider text-[#8B9EB3] font-mono">
                     Completion Status
                   </span>
-                  <p className="text-3xl font-black text-text-primary">
+                  <p className="text-3xl font-black text-[#F8FAFC]">
                     {percent}%
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-sm font-bold text-white">
+                  <span className="text-sm font-bold text-[#00FF9D]">
                     {completed} of {total}
                   </span>
-                  <p className="text-[11px] text-text-muted">Videos Mastered</p>
+                  <p className="text-[11px] text-[#8B9EB3]">Videos Mastered</p>
                 </div>
               </div>
 
               {/* Progress bar */}
-              <div className="w-full h-2.5 bg-background/80 rounded-full overflow-hidden">
+              <div className="w-full h-2.5 bg-[#0B1017] rounded-full overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-white"
+                  className="h-full rounded-full bg-gradient-to-r from-[#00F0FF] to-[#00FF9D]"
                   style={{ width: `${percent}%` }}
                 />
               </div>
@@ -164,35 +164,37 @@ export default function GloryProofCard({
 
             {/* Stats Grid */}
             <div className="grid grid-cols-3 gap-2.5 mb-6 relative z-10">
-              <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 text-center">
-                <Clock className="w-4 h-4 text-zinc-300 mx-auto mb-1" />
-                <p className="text-sm font-bold text-text-primary">
+              <div className="bg-[#070B10]/80 border border-[#1B2838] rounded-xl p-3 text-center">
+                <Clock className="w-4 h-4 text-[#00F0FF] mx-auto mb-1" />
+                <p className="text-sm font-bold text-[#F8FAFC]">
                   {completedFormatted}
                 </p>
-                <p className="text-[10px] text-text-muted">Time Conquered</p>
+                <p className="text-[10px] text-[#8B9EB3]">Time Conquered</p>
               </div>
 
-              <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 text-center">
-                <Flame className="w-4 h-4 text-zinc-300 mx-auto mb-1" />
-                <p className="text-sm font-bold text-text-primary">
+              <div className="bg-[#070B10]/80 border border-[#1B2838] rounded-xl p-3 text-center">
+                <Flame className="w-4 h-4 text-[#00F0FF] mx-auto mb-1" />
+                <p className="text-sm font-bold text-[#F8FAFC]">
                   {streak} Days
                 </p>
-                <p className="text-[10px] text-text-muted">Max Streak</p>
+                <p className="text-[10px] text-[#8B9EB3]">Max Streak</p>
               </div>
 
-              <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 text-center">
-                <Trophy className="w-4 h-4 text-white mx-auto mb-1" />
-                <p className="text-sm font-bold text-text-primary">
+              <div className="bg-[#070B10]/80 border border-[#1B2838] rounded-xl p-3 text-center">
+                <Trophy className="w-4 h-4 text-[#00FF9D] mx-auto mb-1" />
+                <p className="text-sm font-bold text-[#F8FAFC]">
                   {daysElapsed} Days
                 </p>
-                <p className="text-[10px] text-text-muted">Total Grind</p>
+                <p className="text-[10px] text-[#8B9EB3]">Total Grind</p>
               </div>
             </div>
 
             {/* Footer / Watermark */}
-            <div className="flex items-center justify-between pt-3 border-t border-zinc-800 text-[10px] text-text-muted relative z-10">
+            <div className="flex items-center justify-between pt-3 border-t border-[#1B2838] text-[10px] text-[#8B9EB3] relative z-10">
               <span>Verified: {new Date().toLocaleDateString()}</span>
-              <span className="font-mono text-zinc-300">glorymeter.vercel.app</span>
+              <span className="font-mono text-[#00F0FF]">
+                glorymeter.vercel.app
+              </span>
             </div>
           </div>
         </div>
@@ -202,7 +204,7 @@ export default function GloryProofCard({
           <button
             onClick={handleDownload}
             disabled={downloading}
-            className="flex-1 py-3 px-4 rounded-xl bg-accent hover:bg-accent-dim text-background font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 py-3 px-4 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             {downloading ? (
               <span>Rendering...</span>

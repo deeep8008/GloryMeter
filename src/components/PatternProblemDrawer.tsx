@@ -42,9 +42,9 @@ const APPROACH_OPTIONS: ApproachTag[] = [
 ];
 
 const APPROACH_STYLES: Record<ApproachTag, string> = {
-  "Top-Down": "bg-zinc-800 text-zinc-100 border-zinc-600",
-  "Bottom-Up": "bg-zinc-800/80 text-zinc-200 border-zinc-600",
-  "Space-Optimized": "bg-white text-black border-white",
+  "Top-Down": "bg-[#00F0FF]/10 text-[#00F0FF] border-[#00F0FF]/35",
+  "Bottom-Up": "bg-[#141E2B] text-[#F8FAFC] border-[#273A50]",
+  "Space-Optimized": "bg-[#00FF9D]/15 text-[#00FF9D] border-[#00FF9D]/35",
 };
 
 function normalizeUrl(raw: string): string | undefined {
@@ -116,7 +116,7 @@ export default function PatternProblemDrawer({
           particleCount: 35,
           spread: 55,
           origin: { y: 0.7 },
-          colors: ["#ffffff", "#d4d4d8", "#71717a"],
+          colors: ["#00F0FF", "#00FF9D", "#F8FAFC"],
         });
       } catch {
         // Ignore confetti failures
@@ -231,6 +231,8 @@ export default function PatternProblemDrawer({
     setShowAddForm(false);
   };
 
+  const isComplete = percent >= 100;
+
   return (
     <div className="max-w-4xl mx-auto fade-in pb-16">
       {/* Full-Screen Top Navigation */}
@@ -238,16 +240,16 @@ export default function PatternProblemDrawer({
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-surface border border-border hover:border-border-bright text-text-secondary hover:text-text-primary transition-colors cursor-pointer flex-shrink-0"
+            className="p-2 rounded-xl bg-[#0E151F] border border-[#1B2838] hover:border-[#00F0FF]/50 text-[#8B9EB3] hover:text-[#F8FAFC] transition-colors cursor-pointer flex-shrink-0"
             title={`Back to ${topic.title}`}
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-widest font-mono text-text-muted">
+            <p className="text-[11px] uppercase tracking-widest font-mono text-[#00F0FF]">
               {topic.title}
             </p>
-            <h1 className="text-2xl font-extrabold text-text-primary truncate">
+            <h1 className="text-2xl font-extrabold text-[#F8FAFC] truncate">
               {node.name}
             </h1>
           </div>
@@ -255,7 +257,7 @@ export default function PatternProblemDrawer({
 
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-dim text-background text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer flex-shrink-0"
+          className="px-4 py-2.5 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer flex-shrink-0 shadow-[0_0_16px_rgba(0,240,255,0.2)]"
         >
           <Plus className="w-4 h-4" />
           Add Problem
@@ -263,19 +265,39 @@ export default function PatternProblemDrawer({
       </div>
 
       {/* Progress & Filter Toolbar */}
-      <div className="glass rounded-2xl p-5 mb-6">
+      <div
+        className={`rounded-2xl bg-[#0E151F] border p-5 mb-6 ${
+          isComplete
+            ? "border-[#00FF9D] shadow-[0_0_18px_rgba(0,255,157,0.18)]"
+            : solvedCount > 0
+            ? "border-[#00F0FF]/50 shadow-[0_0_16px_rgba(0,240,255,0.12)]"
+            : "border-[#1B2838]"
+        }`}
+      >
         <div className="flex items-center justify-between mb-3">
-          <span className="text-xs uppercase tracking-wider font-mono text-text-muted">
+          <span className="text-xs uppercase tracking-wider font-mono text-[#8B9EB3]">
             Pattern Mastery
           </span>
-          <span className="text-sm font-mono font-bold text-text-primary">
+          <span
+            className={`text-sm font-mono font-bold ${
+              isComplete
+                ? "text-[#00FF9D]"
+                : solvedCount > 0
+                ? "text-[#00F0FF]"
+                : "text-[#8B9EB3]"
+            }`}
+          >
             {solvedCount} / {targetCount} ({percent}%)
           </span>
         </div>
 
-        <div className="h-2.5 bg-background rounded-full overflow-hidden mb-5">
+        <div className="h-2.5 bg-[#070B10] rounded-full overflow-hidden mb-5">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-white transition-all duration-500"
+            className={`h-full rounded-full transition-all duration-500 ${
+              isComplete
+                ? "bg-[#00FF9D]"
+                : "bg-gradient-to-r from-[#00F0FF] to-[#00FF9D]"
+            }`}
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -283,10 +305,10 @@ export default function PatternProblemDrawer({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setBlindRecall(!blindRecall)}
-            className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               blindRecall
-                ? "bg-white text-black border-white"
-                : "bg-surface border-border text-text-secondary hover:text-text-primary hover:border-border-bright"
+                ? "bg-[#00F0FF] text-[#070B10] border-[#00F0FF]"
+                : "bg-[#070B10] border-[#1B2838] text-[#8B9EB3] hover:text-[#F8FAFC] hover:border-[#273A50]"
             }`}
             title="Blur 3-line DP State Notes so you can test recall from memory"
           >
@@ -300,10 +322,10 @@ export default function PatternProblemDrawer({
 
           <button
             onClick={() => setRevisionOnly(!revisionOnly)}
-            className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               revisionOnly
-                ? "bg-white text-black border-white"
-                : "bg-surface border-border text-text-secondary hover:text-text-primary hover:border-border-bright"
+                ? "bg-[#00FF9D] text-[#070B10] border-[#00FF9D]"
+                : "bg-[#070B10] border-[#1B2838] text-[#8B9EB3] hover:text-[#F8FAFC] hover:border-[#273A50]"
             }`}
           >
             <Star
@@ -314,7 +336,7 @@ export default function PatternProblemDrawer({
             Needs Revision ({revisionCount})
           </button>
 
-          <span className="ml-auto text-xs text-text-muted">
+          <span className="ml-auto text-xs text-[#5E7187]">
             Showing {visibleProblems.length} of {node.problems.length} logged
           </span>
         </div>
@@ -322,14 +344,14 @@ export default function PatternProblemDrawer({
 
       {/* + Add Problem Form */}
       {showAddForm && (
-        <div className="glass rounded-2xl border-border-bright p-5 mb-6 space-y-3.5 fade-in">
+        <div className="rounded-2xl bg-[#0E151F] border border-[#00F0FF]/50 p-5 mb-6 space-y-3.5 fade-in shadow-[0_0_16px_rgba(0,240,255,0.12)]">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#00F0FF]">
               New Problem
             </h3>
             <button
               onClick={() => setShowAddForm(false)}
-              className="text-xs text-text-muted hover:text-text-primary cursor-pointer"
+              className="text-xs text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
             >
               Cancel
             </button>
@@ -341,7 +363,7 @@ export default function PatternProblemDrawer({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Problem Number & Title (e.g. 198. House Robber)"
-              className="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+              className="w-full bg-[#070B10] border border-[#1B2838] rounded-xl px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
               autoFocus
             />
 
@@ -350,13 +372,13 @@ export default function PatternProblemDrawer({
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
               placeholder="LeetCode URL (optional)"
-              className="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+              className="w-full bg-[#070B10] border border-[#1B2838] rounded-xl px-3.5 py-2.5 text-xs text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
             />
           </div>
 
           {/* Approach Tag Pills */}
           <div>
-            <p className="text-[11px] text-text-muted mb-1.5">Approach Tags</p>
+            <p className="text-[11px] text-[#8B9EB3] mb-1.5">Approach Tags</p>
             <div className="flex flex-wrap gap-1.5">
               {APPROACH_OPTIONS.map((tag) => {
                 const active = newApproaches.includes(tag);
@@ -374,7 +396,7 @@ export default function PatternProblemDrawer({
                     className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
                       active
                         ? APPROACH_STYLES[tag]
-                        : "bg-background border-border text-text-muted hover:text-text-secondary"
+                        : "bg-[#070B10] border-[#1B2838] text-[#5E7187] hover:text-[#8B9EB3]"
                     }`}
                   >
                     {tag}
@@ -386,12 +408,12 @@ export default function PatternProblemDrawer({
 
           {/* Solved toggle + 3-line DP Notes toggle */}
           <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 text-xs text-text-secondary cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#8B9EB3] cursor-pointer">
               <input
                 type="checkbox"
                 checked={newSolved}
                 onChange={(e) => setNewSolved(e.target.checked)}
-                className="accent-white"
+                className="accent-[#00FF9D]"
               />
               Mark as Solved
             </label>
@@ -399,7 +421,7 @@ export default function PatternProblemDrawer({
             <button
               type="button"
               onClick={() => setShowNewNotes(!showNewNotes)}
-              className="text-xs text-text-secondary hover:text-text-primary flex items-center gap-1 cursor-pointer"
+              className="text-xs text-[#00F0FF] hover:text-[#00D4E3] flex items-center gap-1 cursor-pointer"
             >
               <Layers className="w-3.5 h-3.5" />
               {showNewNotes ? "Hide DP Notes" : "+ Add 3-Line DP Notes"}
@@ -407,27 +429,27 @@ export default function PatternProblemDrawer({
           </div>
 
           {showNewNotes && (
-            <div className="space-y-2 pt-2 border-t border-border/60">
+            <div className="space-y-2 pt-2 border-t border-[#1B2838]">
               <input
                 type="text"
                 value={newState}
                 onChange={(e) => setNewState(e.target.value)}
                 placeholder="State: e.g. dp[i] = max loot from 0..i"
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+                className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
               />
               <input
                 type="text"
                 value={newTransition}
                 onChange={(e) => setNewTransition(e.target.value)}
                 placeholder="Transition: e.g. dp[i] = max(nums[i] + dp[i-2], dp[i-1])"
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+                className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
               />
               <input
                 type="text"
                 value={newBaseCase}
                 onChange={(e) => setNewBaseCase(e.target.value)}
                 placeholder="Base Case: e.g. dp[0] = nums[0]"
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+                className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
               />
             </div>
           )}
@@ -435,7 +457,7 @@ export default function PatternProblemDrawer({
           <button
             onClick={handleAddProblem}
             disabled={!newTitle.trim()}
-            className="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 text-background text-xs font-bold cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] disabled:opacity-40 text-[#070B10] text-xs font-bold cursor-pointer"
           >
             Save Problem to {node.name}
           </button>
@@ -460,8 +482,8 @@ export default function PatternProblemDrawer({
               key={problem.id}
               className={`rounded-2xl border p-4 sm:p-5 transition-all ${
                 problem.solved
-                  ? "bg-surface border-zinc-700/80"
-                  : "bg-surface/60 border-border hover:border-border-bright"
+                  ? "bg-[#0E151F] border-[#00FF9D]/35"
+                  : "bg-[#0B1017] border-[#1B2838] hover:border-[#273A50]"
               }`}
             >
               {/* Row Header */}
@@ -472,15 +494,15 @@ export default function PatternProblemDrawer({
                   title={problem.solved ? "Mark unsolved" : "Mark solved"}
                 >
                   {problem.solved ? (
-                    <CheckCircle2 className="w-5 h-5 text-white check-pop" />
+                    <CheckCircle2 className="w-5 h-5 text-[#00FF9D] check-pop" />
                   ) : (
-                    <Circle className="w-5 h-5 text-zinc-600 hover:text-zinc-300 transition-colors" />
+                    <Circle className="w-5 h-5 text-[#5E7187] hover:text-[#00F0FF] transition-colors" />
                   )}
                 </button>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm sm:text-base font-semibold text-text-primary">
+                    <span className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
                       {problem.title}
                     </span>
                     {problem.url && (
@@ -488,7 +510,7 @@ export default function PatternProblemDrawer({
                         href={problem.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors flex-shrink-0"
+                        className="p-1 rounded-md text-[#5E7187] hover:text-[#00F0FF] hover:bg-[#141E2B] transition-colors flex-shrink-0"
                         title="Open on LeetCode"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -509,7 +531,7 @@ export default function PatternProblemDrawer({
                           className={`px-2.5 py-0.5 rounded-md border text-[11px] font-semibold transition-all cursor-pointer ${
                             active
                               ? APPROACH_STYLES[tag]
-                              : "bg-background/60 border-border text-text-muted hover:text-text-secondary"
+                              : "bg-[#070B10] border-[#1B2838] text-[#5E7187] hover:text-[#8B9EB3]"
                           }`}
                           title={`Toggle ${tag}`}
                         >
@@ -526,8 +548,8 @@ export default function PatternProblemDrawer({
                     onClick={() => toggleRevision(problem.id)}
                     className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                       problem.needsRevision
-                        ? "text-white bg-zinc-800 border border-zinc-600"
-                        : "text-text-muted hover:text-text-primary hover:bg-surface-hover"
+                        ? "text-[#00FF9D] bg-[#00FF9D]/10 border border-[#00FF9D]/35"
+                        : "text-[#5E7187] hover:text-[#00FF9D] hover:bg-[#141E2B]"
                     }`}
                     title="Toggle Needs Revision"
                   >
@@ -540,7 +562,7 @@ export default function PatternProblemDrawer({
 
                   <button
                     onClick={() => deleteProblem(problem.id)}
-                    className="p-1.5 rounded-lg text-text-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-[#5E7187] hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
                     title="Delete problem"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -549,7 +571,7 @@ export default function PatternProblemDrawer({
               </div>
 
               {/* Collapsible 3-Line DP State Notes Footer */}
-              <div className="mt-3.5 pt-3 border-t border-border/60 pl-8">
+              <div className="mt-3.5 pt-3 border-t border-[#1B2838] pl-8">
                 <div className="flex items-center justify-between">
                   <button
                     onClick={() =>
@@ -558,7 +580,7 @@ export default function PatternProblemDrawer({
                         [problem.id]: !isExpanded,
                       }))
                     }
-                    className="text-xs font-medium text-text-secondary hover:text-text-primary flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-medium text-[#8B9EB3] hover:text-[#00F0FF] flex items-center gap-1 cursor-pointer"
                   >
                     {isExpanded ? (
                       <ChevronDown className="w-3.5 h-3.5" />
@@ -567,7 +589,7 @@ export default function PatternProblemDrawer({
                     )}
                     3-Line DP State Notes
                     {hasNotes && blindRecall && (
-                      <span className="ml-1 text-[11px] text-text-muted">
+                      <span className="ml-1 text-[11px] text-[#5E7187]">
                         (hover to peek)
                       </span>
                     )}
@@ -576,7 +598,7 @@ export default function PatternProblemDrawer({
                   {!isEditingNotes && (
                     <button
                       onClick={() => startEditNotes(problem)}
-                      className="text-xs text-text-muted hover:text-text-primary flex items-center gap-1 cursor-pointer"
+                      className="text-xs text-[#5E7187] hover:text-[#00F0FF] flex items-center gap-1 cursor-pointer"
                     >
                       <Pencil className="w-3 h-3" />
                       {hasNotes ? "Edit" : "Add Notes"}
@@ -598,7 +620,7 @@ export default function PatternProblemDrawer({
                             }))
                           }
                           placeholder="State: dp[i] = ..."
-                          className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-bright"
+                          className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#00F0FF]"
                         />
                         <input
                           type="text"
@@ -610,7 +632,7 @@ export default function PatternProblemDrawer({
                             }))
                           }
                           placeholder="Transition: dp[i] = ..."
-                          className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-bright"
+                          className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#00F0FF]"
                         />
                         <input
                           type="text"
@@ -622,18 +644,18 @@ export default function PatternProblemDrawer({
                             }))
                           }
                           placeholder="Base Case: dp[0] = ..."
-                          className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-bright"
+                          className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#00F0FF]"
                         />
                         <div className="flex gap-2">
                           <button
                             onClick={() => saveEditedNotes(problem.id)}
-                            className="px-3.5 py-1.5 rounded-lg bg-accent text-background text-xs font-bold cursor-pointer"
+                            className="px-3.5 py-1.5 rounded-lg bg-[#00F0FF] text-[#070B10] text-xs font-bold cursor-pointer"
                           >
                             Save Notes
                           </button>
                           <button
                             onClick={() => setEditingNotesForId(null)}
-                            className="px-2.5 py-1.5 text-xs text-text-muted hover:text-text-primary cursor-pointer"
+                            className="px-2.5 py-1.5 text-xs text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -641,39 +663,45 @@ export default function PatternProblemDrawer({
                       </div>
                     ) : hasNotes ? (
                       <div
-                        className={`rounded-xl bg-background border border-border p-3.5 space-y-1.5 text-xs font-mono transition-all duration-200 ${
+                        className={`rounded-xl bg-[#070B10] border border-[#1B2838] p-3.5 space-y-1.5 text-xs font-mono transition-all duration-200 ${
                           blindRecall
                             ? "blur-sm hover:blur-none select-none cursor-help"
                             : ""
                         }`}
                       >
                         {problem.dpNotes?.state && (
-                          <p className="text-zinc-300">
-                            <span className="text-white font-bold">
+                          <p className="text-[#8B9EB3]">
+                            <span className="text-[#00F0FF] font-bold">
                               State:{" "}
                             </span>
-                            {problem.dpNotes.state}
+                            <span className="text-[#F8FAFC]">
+                              {problem.dpNotes.state}
+                            </span>
                           </p>
                         )}
                         {problem.dpNotes?.transition && (
-                          <p className="text-zinc-300">
-                            <span className="text-zinc-200 font-bold">
+                          <p className="text-[#8B9EB3]">
+                            <span className="text-[#F8FAFC] font-bold">
                               Transition:{" "}
                             </span>
-                            {problem.dpNotes.transition}
+                            <span className="text-[#F8FAFC]">
+                              {problem.dpNotes.transition}
+                            </span>
                           </p>
                         )}
                         {problem.dpNotes?.baseCase && (
-                          <p className="text-zinc-300">
-                            <span className="text-zinc-400 font-bold">
+                          <p className="text-[#8B9EB3]">
+                            <span className="text-[#00FF9D] font-bold">
                               Base Case:{" "}
                             </span>
-                            {problem.dpNotes.baseCase}
+                            <span className="text-[#F8FAFC]">
+                              {problem.dpNotes.baseCase}
+                            </span>
                           </p>
                         )}
                       </div>
                     ) : (
-                      <p className="text-xs text-text-muted italic">
+                      <p className="text-xs text-[#5E7187] italic">
                         No state notes added yet. Click &quot;Add Notes&quot; to
                         record State, Transition, and Base Case.
                       </p>
@@ -686,8 +714,8 @@ export default function PatternProblemDrawer({
         })}
 
         {visibleProblems.length === 0 && (
-          <div className="glass rounded-2xl text-center py-14 text-text-muted">
-            <p className="text-sm font-medium text-text-secondary mb-1">
+          <div className="glass rounded-2xl text-center py-14 text-[#8B9EB3]">
+            <p className="text-sm font-medium text-[#F8FAFC] mb-1">
               {revisionOnly
                 ? "No problems flagged for revision here"
                 : `No problems logged in ${node.name} yet`}

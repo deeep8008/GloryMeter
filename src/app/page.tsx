@@ -170,8 +170,8 @@ export default function Home() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-zinc-300 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#070B10]">
+        <div className="w-8 h-8 border-2 border-[#00F0FF] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -266,31 +266,38 @@ export default function Home() {
   return (
     <main className="min-h-screen p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
-        {/* Hero Header */}
-        <div className="text-center mb-7 pt-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface border border-border mb-5">
-            <Zap className="w-3.5 h-3.5 text-zinc-200" />
-            <span className="text-xs font-medium text-zinc-300">
+        {/* Hero Header with subtle Cyber-Cyan radial spotlight */}
+        <div className="relative text-center mb-7 pt-6">
+          <div
+            className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 w-96 h-44 rounded-full"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, rgba(0, 240, 255, 0.06) 0%, transparent 70%)",
+            }}
+          />
+          <div className="relative z-10 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0E151F] border border-[#1B2838] mb-5">
+            <Zap className="w-3.5 h-3.5 text-[#00F0FF]" />
+            <span className="text-xs font-medium text-[#00F0FF]">
               Track Your Grind
             </span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-black mb-3 gradient-text">
+          <h1 className="relative z-10 text-4xl md:text-5xl font-black mb-3 gradient-text">
             GloryMeter
           </h1>
-          <p className="text-text-muted text-sm max-w-md mx-auto">
+          <p className="relative z-10 text-[#8B9EB3] text-sm max-w-md mx-auto">
             Paste a YouTube playlist or map your DSA pattern roadmap. Log your
             progress daily. Achieve glory.
           </p>
 
           {/* Top Navigation Pill Switch + Backup Controls */}
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-surface border border-border">
+          <div className="relative z-10 mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-[#0E151F] border border-[#1B2838]">
               <button
                 onClick={() => setActiveTab("playlists")}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                   activeTab === "playlists"
-                    ? "bg-accent text-background"
-                    : "text-text-secondary hover:text-text-primary"
+                    ? "bg-[#00F0FF] text-[#070B10] shadow-[0_0_16px_rgba(0,240,255,0.2)]"
+                    : "text-[#8B9EB3] hover:text-[#F8FAFC]"
                 }`}
               >
                 <Play className="w-3.5 h-3.5" />
@@ -298,8 +305,8 @@ export default function Home() {
                 <span
                   className={`px-1.5 py-0.5 rounded-md text-[10px] ${
                     activeTab === "playlists"
-                      ? "bg-black/15 text-black"
-                      : "bg-zinc-900 text-zinc-400"
+                      ? "bg-[#070B10]/15 text-[#070B10]"
+                      : "bg-[#070B10] text-[#8B9EB3]"
                   }`}
                 >
                   {playlists.length}
@@ -308,10 +315,10 @@ export default function Home() {
 
               <button
                 onClick={() => setActiveTab("dsa")}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                   activeTab === "dsa"
-                    ? "bg-accent text-background"
-                    : "text-text-secondary hover:text-text-primary"
+                    ? "bg-[#00F0FF] text-[#070B10] shadow-[0_0_16px_rgba(0,240,255,0.2)]"
+                    : "text-[#8B9EB3] hover:text-[#F8FAFC]"
                 }`}
               >
                 <GitBranch className="w-3.5 h-3.5" />
@@ -319,8 +326,8 @@ export default function Home() {
                 <span
                   className={`px-1.5 py-0.5 rounded-md text-[10px] ${
                     activeTab === "dsa"
-                      ? "bg-black/15 text-black"
-                      : "bg-zinc-900 text-zinc-400"
+                      ? "bg-[#070B10]/15 text-[#070B10]"
+                      : "bg-[#070B10] text-[#8B9EB3]"
                   }`}
                 >
                   {dsaTopics.length}
@@ -331,19 +338,19 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleExportJson}
-                className="px-3 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border text-text-secondary hover:text-text-primary text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#0E151F] hover:bg-[#141E2B] border border-[#1B2838] hover:border-[#00F0FF]/40 text-[#8B9EB3] hover:text-[#F8FAFC] text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
                 title="Backup all playlists, custom trees, and problem notes to JSON"
               >
-                <Download className="w-3.5 h-3.5 text-zinc-300" />
+                <Download className="w-3.5 h-3.5 text-[#00F0FF]" />
                 Export JSON
               </button>
 
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border text-text-secondary hover:text-text-primary text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#0E151F] hover:bg-[#141E2B] border border-[#1B2838] hover:border-[#00FF9D]/40 text-[#8B9EB3] hover:text-[#F8FAFC] text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
                 title="Restore playlists, custom trees, and problem notes from JSON"
               >
-                <Upload className="w-3.5 h-3.5 text-zinc-300" />
+                <Upload className="w-3.5 h-3.5 text-[#00FF9D]" />
                 Import JSON
               </button>
               <input
@@ -359,7 +366,7 @@ export default function Home() {
           {backupNotice && (
             <p
               className={`mt-3 text-xs font-medium fade-in ${
-                backupNotice.type === "ok" ? "text-zinc-200" : "text-danger"
+                backupNotice.type === "ok" ? "text-[#00FF9D]" : "text-danger"
               }`}
             >
               {backupNotice.text}
@@ -373,37 +380,37 @@ export default function Home() {
             {playlists.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
                 <div className="glass rounded-xl p-4 text-center">
-                  <p className="text-2xl font-black text-white">
+                  <p className="text-2xl font-black text-[#00F0FF]">
                     {playlists.length}
                   </p>
-                  <p className="text-xs text-text-muted">Playlists</p>
+                  <p className="text-xs text-[#8B9EB3]">Playlists</p>
                 </div>
                 <div className="glass rounded-xl p-4 text-center">
-                  <p className="text-2xl font-black text-zinc-100">
+                  <p className="text-2xl font-black text-[#00FF9D]">
                     {totalCompleted}
-                    <span className="text-sm font-normal text-text-muted">
+                    <span className="text-sm font-normal text-[#5E7187]">
                       /{totalVideos}
                     </span>
                   </p>
-                  <p className="text-xs text-text-muted">Videos Done</p>
+                  <p className="text-xs text-[#8B9EB3]">Videos Done</p>
                 </div>
                 <div className="glass rounded-xl p-4 text-center">
                   <div className="flex items-center justify-center gap-1">
-                    <Clock className="w-4 h-4 text-zinc-300" />
-                    <p className="text-2xl font-black text-zinc-200">
+                    <Clock className="w-4 h-4 text-[#00F0FF]" />
+                    <p className="text-2xl font-black text-[#F8FAFC]">
                       {totalConqueredFormatted}
                     </p>
                   </div>
-                  <p className="text-xs text-text-muted">Hours Conquered</p>
+                  <p className="text-xs text-[#8B9EB3]">Hours Conquered</p>
                 </div>
                 <div className="glass rounded-xl p-4 text-center">
                   <div className="flex items-center justify-center gap-1.5">
-                    <Trophy className="w-4 h-4 text-zinc-200" />
-                    <p className="text-2xl font-black text-white">
+                    <Trophy className="w-4 h-4 text-[#00FF9D]" />
+                    <p className="text-2xl font-black text-[#00FF9D]">
                       {completedPlaylists}
                     </p>
                   </div>
-                  <p className="text-xs text-text-muted">Glory Runs</p>
+                  <p className="text-xs text-[#8B9EB3]">Glory Runs</p>
                 </div>
               </div>
             )}
@@ -425,7 +432,7 @@ export default function Home() {
               <div className="relative">
                 <button
                   onClick={() => setShowAdd(false)}
-                  className="absolute -top-2 -right-2 z-10 p-1.5 rounded-full bg-surface border border-border hover:border-border-bright text-text-muted hover:text-text-primary transition-all cursor-pointer"
+                  className="absolute -top-2 -right-2 z-10 p-1.5 rounded-full bg-[#0E151F] border border-[#1B2838] hover:border-[#00F0FF]/50 text-[#8B9EB3] hover:text-[#F8FAFC] transition-all cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -434,7 +441,7 @@ export default function Home() {
             ) : (
               <button
                 onClick={() => setShowAdd(true)}
-                className="w-full py-4 rounded-2xl border-2 border-dashed border-border hover:border-zinc-500 text-text-muted hover:text-white transition-all flex items-center justify-center gap-2 group cursor-pointer"
+                className="w-full py-4 rounded-2xl border-2 border-dashed border-[#1B2838] hover:border-[#00F0FF]/60 text-[#8B9EB3] hover:text-[#00F0FF] transition-all flex items-center justify-center gap-2 group cursor-pointer"
               >
                 <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
                 <span className="font-medium text-sm">Add Playlist</span>
@@ -443,16 +450,16 @@ export default function Home() {
 
             {playlists.length === 0 && !showAdd && (
               <div className="text-center py-14 fade-in">
-                <h2 className="text-xl font-bold text-text-primary mb-2">
+                <h2 className="text-xl font-bold text-[#F8FAFC] mb-2">
                   Start Your Glory Run
                 </h2>
-                <p className="text-text-muted text-sm mb-6 max-w-sm mx-auto">
+                <p className="text-[#8B9EB3] text-sm mb-6 max-w-sm mx-auto">
                   Paste a YouTube playlist link, set your target days, and start
                   logging your daily progress.
                 </p>
                 <button
                   onClick={() => setShowAdd(true)}
-                  className="px-6 py-3 rounded-xl bg-accent hover:bg-accent-dim text-background font-bold transition-all inline-flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-3 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] font-bold transition-all inline-flex items-center gap-2 cursor-pointer shadow-[0_0_16px_rgba(0,240,255,0.2)]"
                 >
                   <Plus className="w-4 h-4" />
                   Add Your First Playlist
@@ -468,37 +475,37 @@ export default function Home() {
             {dsaTopics.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
                 <div className="glass rounded-xl p-4 text-center">
-                  <p className="text-2xl font-black text-white">
+                  <p className="text-2xl font-black text-[#00F0FF]">
                     {dsaTopics.length}
                   </p>
-                  <p className="text-xs text-text-muted">Topics</p>
+                  <p className="text-xs text-[#8B9EB3]">Topics</p>
                 </div>
                 <div className="glass rounded-xl p-4 text-center">
                   <div className="flex items-center justify-center gap-1">
-                    <CheckCircle2 className="w-4 h-4 text-zinc-200" />
-                    <p className="text-2xl font-black text-white">
+                    <CheckCircle2 className="w-4 h-4 text-[#00FF9D]" />
+                    <p className="text-2xl font-black text-[#00FF9D]">
                       {dsaSummary.solved}
-                      <span className="text-sm font-normal text-text-muted">
+                      <span className="text-sm font-normal text-[#5E7187]">
                         /{dsaSummary.target}
                       </span>
                     </p>
                   </div>
-                  <p className="text-xs text-text-muted">Problems Solved</p>
+                  <p className="text-xs text-[#8B9EB3]">Problems Solved</p>
                 </div>
                 <div className="glass rounded-xl p-4 text-center">
                   <div className="flex items-center justify-center gap-1">
-                    <Star className="w-4 h-4 text-zinc-300" />
-                    <p className="text-2xl font-black text-zinc-200">
+                    <Star className="w-4 h-4 text-[#00F0FF]" />
+                    <p className="text-2xl font-black text-[#F8FAFC]">
                       {dsaSummary.revision}
                     </p>
                   </div>
-                  <p className="text-xs text-text-muted">Needs Revision</p>
+                  <p className="text-xs text-[#8B9EB3]">Needs Revision</p>
                 </div>
                 <div className="glass rounded-xl p-4 text-center">
-                  <p className="text-2xl font-black text-white">
+                  <p className="text-2xl font-black text-[#00F0FF]">
                     {dsaPercent}%
                   </p>
-                  <p className="text-xs text-text-muted">Overall Mastery</p>
+                  <p className="text-xs text-[#8B9EB3]">Overall Mastery</p>
                 </div>
               </div>
             )}
@@ -523,19 +530,19 @@ export default function Home() {
               <div className="glass rounded-2xl p-6 max-w-2xl mx-auto relative fade-in">
                 <button
                   onClick={() => setShowAddTopic(false)}
-                  className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text-primary cursor-pointer"
+                  className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-[#141E2B] text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center">
-                    <GitBranch className="w-5 h-5 text-white" />
+                  <div className="w-10 h-10 rounded-xl bg-[#00F0FF]/10 border border-[#00F0FF]/30 flex items-center justify-center">
+                    <GitBranch className="w-5 h-5 text-[#00F0FF]" />
                   </div>
                   <div>
-                    <h2 className="text-base font-semibold text-text-primary">
+                    <h2 className="text-base font-semibold text-[#F8FAFC]">
                       Add DSA Topic
                     </h2>
-                    <p className="text-xs text-text-muted">
+                    <p className="text-xs text-[#8B9EB3]">
                       Create a visual pattern roadmap tree for any topic
                     </p>
                   </div>
@@ -548,7 +555,7 @@ export default function Home() {
                     onChange={(e) => setNewTopicTitle(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleCreateTopic()}
                     placeholder="Topic name (e.g. Graphs, Trees, Sliding Window)"
-                    className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+                    className="w-full bg-[#070B10] border border-[#1B2838] rounded-xl px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
                     autoFocus
                   />
                   <input
@@ -556,12 +563,12 @@ export default function Home() {
                     value={newTopicDesc}
                     onChange={(e) => setNewTopicDesc(e.target.value)}
                     placeholder="Short description (optional)"
-                    className="w-full bg-background border border-border rounded-xl px-4 py-2.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+                    className="w-full bg-[#070B10] border border-[#1B2838] rounded-xl px-4 py-2.5 text-xs text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
                   />
                   <button
                     onClick={handleCreateTopic}
                     disabled={!newTopicTitle.trim()}
-                    className="w-full py-3 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 text-background font-bold text-sm transition-all cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] disabled:opacity-40 text-[#070B10] font-bold text-sm transition-all cursor-pointer"
                   >
                     Create Topic Tree
                   </button>
@@ -570,7 +577,7 @@ export default function Home() {
             ) : (
               <button
                 onClick={() => setShowAddTopic(true)}
-                className="w-full py-4 rounded-2xl border-2 border-dashed border-border hover:border-zinc-500 text-text-muted hover:text-white transition-all flex items-center justify-center gap-2 group cursor-pointer"
+                className="w-full py-4 rounded-2xl border-2 border-dashed border-[#1B2838] hover:border-[#00F0FF]/60 text-[#8B9EB3] hover:text-[#00F0FF] transition-all flex items-center justify-center gap-2 group cursor-pointer"
               >
                 <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
                 <span className="font-medium text-sm">Add Topic</span>
@@ -581,7 +588,7 @@ export default function Home() {
 
         {/* Footer */}
         <div className="text-center mt-12 pb-8">
-          <p className="text-xs text-text-muted">
+          <p className="text-xs text-[#5E7187]">
             GloryMeter — your data stays strictly in your browser
           </p>
         </div>

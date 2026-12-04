@@ -81,11 +81,11 @@ export default function GrindHeatmap({
   }, [dateCounts]);
 
   const getCellClass = (count: number, isFuture: boolean) => {
-    if (isFuture) return "bg-surface/20 opacity-20 border-transparent";
-    if (count === 0) return "bg-zinc-950 border-zinc-800/80";
-    if (count <= 2) return "bg-zinc-700 border-zinc-600 text-zinc-200";
-    if (count <= 4) return "bg-zinc-400 border-zinc-300 text-black";
-    return "bg-white border-white text-black shadow-[0_0_10px_rgba(255,255,255,0.35)]";
+    if (isFuture) return "bg-[#0B1017]/30 opacity-20 border-transparent";
+    if (count === 0) return "bg-[#0B1017] border-[#16202C]";
+    if (count <= 2) return "bg-[#0E3A4A] border-[#00F0FF]/30 text-[#F8FAFC]";
+    if (count <= 4) return "bg-[#00A8B5] border-[#00F0FF]/70 text-[#070B10]";
+    return "bg-[#00FF9D] border-[#00FF9D] text-[#070B10] shadow-[0_0_10px_rgba(0,255,157,0.4)]";
   };
 
   return (
@@ -93,17 +93,15 @@ export default function GrindHeatmap({
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <CalendarDays className="w-4 h-4 text-zinc-200" />
-          <h3 className="text-sm font-semibold text-text-primary">
+          <CalendarDays className="w-4 h-4 text-[#00F0FF]" />
+          <h3 className="text-sm font-semibold text-[#F8FAFC]">
             Grind Heatmap
           </h3>
-          <span className="text-xs text-text-muted">
-            (Last 10 Weeks)
-          </span>
+          <span className="text-xs text-[#8B9EB3]">(Last 10 Weeks)</span>
         </div>
-        <div className="flex items-center gap-4 text-xs text-text-muted">
+        <div className="flex items-center gap-4 text-xs text-[#8B9EB3]">
           {bestDayCount > 0 && (
-            <span className="flex items-center gap-1 text-zinc-200">
+            <span className="flex items-center gap-1 text-[#00FF9D] font-semibold">
               <Flame className="w-3.5 h-3.5" />
               Best: {bestDayCount} vids/day
             </span>
@@ -117,7 +115,7 @@ export default function GrindHeatmap({
         <div className="min-w-[480px]">
           <div className="flex gap-1.5">
             {/* Day of week labels */}
-            <div className="flex flex-col justify-between py-0.5 text-[10px] text-text-muted font-mono w-4 select-none">
+            <div className="flex flex-col justify-between py-0.5 text-[10px] text-[#5E7187] font-mono w-4 select-none">
               <span>M</span>
               <span>W</span>
               <span>F</span>
@@ -133,7 +131,9 @@ export default function GrindHeatmap({
                       key={dIdx}
                       data-tip={`${day.label}: ${day.count} video${day.count === 1 ? "" : "s"}`}
                       className={`tooltip h-4 w-full rounded-[4px] border transition-all duration-200 ${
-                        !day.isFuture ? "hover:scale-125 hover:z-20 cursor-pointer" : ""
+                        !day.isFuture
+                          ? "hover:scale-125 hover:z-20 cursor-pointer"
+                          : ""
                       } ${getCellClass(day.count, day.isFuture)}`}
                     />
                   ))}
@@ -145,14 +145,14 @@ export default function GrindHeatmap({
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50 text-[11px] text-text-muted">
+      <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#1B2838] text-[11px] text-[#5E7187]">
         <span>Consistency builds legacy.</span>
         <div className="flex items-center gap-1.5">
           <span>Less</span>
-          <div className="w-3 h-3 rounded-[3px] bg-zinc-950 border border-zinc-800/80" />
-          <div className="w-3 h-3 rounded-[3px] bg-zinc-700 border border-zinc-600" />
-          <div className="w-3 h-3 rounded-[3px] bg-zinc-400 border border-zinc-300" />
-          <div className="w-3 h-3 rounded-[3px] bg-white border border-white shadow-[0_0_8px_rgba(255,255,255,0.4)]" />
+          <div className="w-3 h-3 rounded-[3px] bg-[#0B1017] border border-[#16202C]" />
+          <div className="w-3 h-3 rounded-[3px] bg-[#0E3A4A] border border-[#00F0FF]/30" />
+          <div className="w-3 h-3 rounded-[3px] bg-[#00A8B5] border border-[#00F0FF]/70" />
+          <div className="w-3 h-3 rounded-[3px] bg-[#00FF9D] border border-[#00FF9D] shadow-[0_0_8px_rgba(0,255,157,0.4)]" />
           <span>More</span>
         </div>
       </div>
