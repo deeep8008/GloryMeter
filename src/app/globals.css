@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #0a0a0f;
-  --color-surface: #12121a;
-  --color-surface-hover: #1a1a26;
-  --color-border: #1e1e2e;
-  --color-border-bright: #2a2a3e;
-  --color-accent: #8b5cf6;
-  --color-accent-dim: #6d28d9;
-  --color-accent-glow: rgba(139, 92, 246, 0.15);
-  --color-success: #10b981;
-  --color-success-dim: #059669;
-  --color-success-glow: rgba(16, 185, 129, 0.15);
-  --color-warning: #f59e0b;
+  --color-background: #09090b;
+  --color-surface: #111114;
+  --color-surface-hover: #18181c;
+  --color-border: #232329;
+  --color-border-bright: #34343d;
+  --color-accent: #fafafa;
+  --color-accent-dim: #e4e4e7;
+  --color-accent-glow: rgba(255, 255, 255, 0.08);
+  --color-success: #f4f4f5;
+  --color-success-dim: #d4d4d8;
+  --color-success-glow: rgba(255, 255, 255, 0.1);
+  --color-warning: #d4d4d8;
   --color-danger: #ef4444;
-  --color-text-primary: #f0f0f5;
-  --color-text-secondary: #8888a0;
-  --color-text-muted: #555570;
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #71717a;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 }
 
@@ -31,20 +31,20 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Glass effect */
+/* Monochrome surface card */
 .glass {
-  background: rgba(18, 18, 26, 0.7);
+  background: rgba(17, 17, 20, 0.85);
   backdrop-filter: blur(16px);
   border: 1px solid var(--color-border);
 }
 
 /* Glow effects */
 .glow-accent {
-  box-shadow: 0 0 20px var(--color-accent-glow), 0 0 60px var(--color-accent-glow);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.06);
 }
 
 .glow-success {
-  box-shadow: 0 0 20px var(--color-success-glow), 0 0 60px var(--color-success-glow);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.08);
 }
 
 /* Progress bar animation */
@@ -54,19 +54,19 @@ body {
 }
 
 .shimmer {
-  background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.15), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
 
-/* Gradient text */
+/* Metallic monochrome gradient text */
 .gradient-text {
-  background: linear-gradient(135deg, #8b5cf6, #06b6d4, #8b5cf6);
+  background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 50%, #ffffff 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: gradient-shift 3s ease infinite;
+  animation: gradient-shift 5s ease infinite;
 }
 
 @keyframes gradient-shift {
@@ -76,23 +76,23 @@ body {
 
 /* Fade in animation */
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .fade-in {
-  animation: fade-in 0.4s ease-out forwards;
+  animation: fade-in 0.3s ease-out forwards;
 }
 
 /* Checkbox animation */
 @keyframes check-pop {
-  0% { transform: scale(0.8); }
-  50% { transform: scale(1.15); }
+  0% { transform: scale(0.85); }
+  50% { transform: scale(1.12); }
   100% { transform: scale(1); }
 }
 
 .check-pop {
-  animation: check-pop 0.3s ease-out;
+  animation: check-pop 0.25s ease-out;
 }
 
 /* Tooltip */
@@ -106,9 +106,9 @@ body {
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%) translateY(-4px);
-  background: var(--color-surface);
+  background: #18181b;
   border: 1px solid var(--color-border-bright);
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   padding: 4px 10px;
   border-radius: 6px;
   font-size: 12px;

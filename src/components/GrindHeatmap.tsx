@@ -82,20 +82,18 @@ export default function GrindHeatmap({
 
   const getCellClass = (count: number, isFuture: boolean) => {
     if (isFuture) return "bg-surface/20 opacity-20 border-transparent";
-    if (count === 0) return "bg-[#14141e] border-white/[0.04]";
-    if (count <= 2) return "bg-purple-900/60 border-purple-700/40 text-purple-200";
-    if (count <= 4) return "bg-purple-600/80 border-purple-400/50 text-white shadow-sm shadow-purple-900/40";
-    return "bg-purple-500 border-purple-300 text-white shadow-[0_0_10px_rgba(168,85,247,0.5)]";
+    if (count === 0) return "bg-zinc-950 border-zinc-800/80";
+    if (count <= 2) return "bg-zinc-700 border-zinc-600 text-zinc-200";
+    if (count <= 4) return "bg-zinc-400 border-zinc-300 text-black";
+    return "bg-white border-white text-black shadow-[0_0_10px_rgba(255,255,255,0.35)]";
   };
-
-  const dayLabels = ["M", "W", "F"];
 
   return (
     <div className="glass rounded-2xl p-5 fade-in">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <CalendarDays className="w-4 h-4 text-accent" />
+          <CalendarDays className="w-4 h-4 text-zinc-200" />
           <h3 className="text-sm font-semibold text-text-primary">
             Grind Heatmap
           </h3>
@@ -105,7 +103,7 @@ export default function GrindHeatmap({
         </div>
         <div className="flex items-center gap-4 text-xs text-text-muted">
           {bestDayCount > 0 && (
-            <span className="flex items-center gap-1 text-warning">
+            <span className="flex items-center gap-1 text-zinc-200">
               <Flame className="w-3.5 h-3.5" />
               Best: {bestDayCount} vids/day
             </span>
@@ -151,10 +149,10 @@ export default function GrindHeatmap({
         <span>Consistency builds legacy.</span>
         <div className="flex items-center gap-1.5">
           <span>Less</span>
-          <div className="w-3 h-3 rounded-[3px] bg-[#14141e] border border-white/[0.04]" />
-          <div className="w-3 h-3 rounded-[3px] bg-purple-900/60 border border-purple-700/40" />
-          <div className="w-3 h-3 rounded-[3px] bg-purple-600/80 border border-purple-400/50" />
-          <div className="w-3 h-3 rounded-[3px] bg-purple-500 border border-purple-300 shadow-[0_0_8px_rgba(168,85,247,0.6)]" />
+          <div className="w-3 h-3 rounded-[3px] bg-zinc-950 border border-zinc-800/80" />
+          <div className="w-3 h-3 rounded-[3px] bg-zinc-700 border border-zinc-600" />
+          <div className="w-3 h-3 rounded-[3px] bg-zinc-400 border border-zinc-300" />
+          <div className="w-3 h-3 rounded-[3px] bg-white border border-white shadow-[0_0_8px_rgba(255,255,255,0.4)]" />
           <span>More</span>
         </div>
       </div>

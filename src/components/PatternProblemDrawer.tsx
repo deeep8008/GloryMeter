@@ -13,7 +13,7 @@ import { generateId } from "@/lib/youtube";
 import { playCheckSound, playUncheckSound } from "@/lib/sound";
 import confetti from "canvas-confetti";
 import {
-  X,
+  ArrowLeft,
   Plus,
   CheckCircle2,
   Circle,
@@ -42,9 +42,9 @@ const APPROACH_OPTIONS: ApproachTag[] = [
 ];
 
 const APPROACH_STYLES: Record<ApproachTag, string> = {
-  "Top-Down": "bg-purple-500/15 text-purple-300 border-purple-500/30",
-  "Bottom-Up": "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
-  "Space-Optimized": "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  "Top-Down": "bg-zinc-800 text-zinc-100 border-zinc-600",
+  "Bottom-Up": "bg-zinc-800/80 text-zinc-200 border-zinc-600",
+  "Space-Optimized": "bg-white text-black border-white",
 };
 
 function normalizeUrl(raw: string): string | undefined {
@@ -115,8 +115,8 @@ export default function PatternProblemDrawer({
         confetti({
           particleCount: 35,
           spread: 55,
-          origin: { x: 0.8, y: 0.7 },
-          colors: ["#10b981", "#8b5cf6", "#06b6d4"],
+          origin: { y: 0.7 },
+          colors: ["#ffffff", "#d4d4d8", "#71717a"],
         });
       } catch {
         // Ignore confetti failures
@@ -220,7 +220,6 @@ export default function PatternProblemDrawer({
 
     persistNodeProblems([...node.problems, created]);
 
-    // Reset form
     setNewTitle("");
     setNewUrl("");
     setNewSolved(false);
@@ -233,478 +232,474 @@ export default function PatternProblemDrawer({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end fade-in"
-      onClick={onClose}
-    >
-      <aside
-        className="w-full max-w-xl bg-[#0d0e12] border-l border-border-bright h-full flex flex-col shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Drawer Header */}
-        <div className="p-5 sm:p-6 border-b border-border/80">
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-widest font-mono text-purple-300 mb-1">
-                {topic.title}
-              </p>
-              <h2 className="text-xl font-extrabold text-text-primary truncate">
-                {node.name}
-              </h2>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-xl bg-surface hover:bg-surface-hover text-text-muted hover:text-text-primary transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Node Progress Bar */}
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex-1 h-2.5 bg-background rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
-                style={{ width: `${percent}%` }}
-              />
-            </div>
-            <span className="text-xs font-mono font-bold text-emerald-400">
-              {solvedCount}/{targetCount} ({percent}%)
-            </span>
-          </div>
-
-          {/* Controls: + Add Problem, Blind Recall, Needs Revision Filter */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setShowAddForm(!showAddForm)}
-              className="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-dim text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Problem
-            </button>
-
-            <button
-              onClick={() => setBlindRecall(!blindRecall)}
-              className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                blindRecall
-                  ? "bg-purple-500/20 border-purple-500/50 text-purple-200"
-                  : "bg-surface border-border text-text-secondary hover:text-text-primary"
-              }`}
-              title="Blur 3-line DP State Notes so you can test recall from memory"
-            >
-              {blindRecall ? (
-                <EyeOff className="w-3.5 h-3.5 text-purple-300" />
-              ) : (
-                <Eye className="w-3.5 h-3.5" />
-              )}
-              Blind Recall {blindRecall ? "ON" : "OFF"}
-            </button>
-
-            <button
-              onClick={() => setRevisionOnly(!revisionOnly)}
-              className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                revisionOnly
-                  ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
-                  : "bg-surface border-border text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              <Star
-                className={`w-3.5 h-3.5 ${
-                  revisionOnly ? "fill-current text-amber-400" : ""
-                }`}
-              />
-              Needs Revision ({revisionCount})
-            </button>
+    <div className="max-w-4xl mx-auto fade-in pb-16">
+      {/* Full-Screen Top Navigation */}
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl bg-surface border border-border hover:border-border-bright text-text-secondary hover:text-text-primary transition-colors cursor-pointer flex-shrink-0"
+            title={`Back to ${topic.title}`}
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-widest font-mono text-text-muted">
+              {topic.title}
+            </p>
+            <h1 className="text-2xl font-extrabold text-text-primary truncate">
+              {node.name}
+            </h1>
           </div>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
-          {/* + Add Problem Form */}
-          {showAddForm && (
-            <div className="rounded-2xl bg-[#13141c] border border-accent/35 p-4 space-y-3 fade-in">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-purple-300">
-                  New Problem
-                </h3>
-                <button
-                  onClick={() => setShowAddForm(false)}
-                  className="text-xs text-text-muted hover:text-text-primary cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
+        <button
+          onClick={() => setShowAddForm(!showAddForm)}
+          className="px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-dim text-background text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer flex-shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          Add Problem
+        </button>
+      </div>
 
+      {/* Progress & Filter Toolbar */}
+      <div className="glass rounded-2xl p-5 mb-6">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs uppercase tracking-wider font-mono text-text-muted">
+            Pattern Mastery
+          </span>
+          <span className="text-sm font-mono font-bold text-text-primary">
+            {solvedCount} / {targetCount} ({percent}%)
+          </span>
+        </div>
+
+        <div className="h-2.5 bg-background rounded-full overflow-hidden mb-5">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-white transition-all duration-500"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => setBlindRecall(!blindRecall)}
+            className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              blindRecall
+                ? "bg-white text-black border-white"
+                : "bg-surface border-border text-text-secondary hover:text-text-primary hover:border-border-bright"
+            }`}
+            title="Blur 3-line DP State Notes so you can test recall from memory"
+          >
+            {blindRecall ? (
+              <EyeOff className="w-3.5 h-3.5" />
+            ) : (
+              <Eye className="w-3.5 h-3.5" />
+            )}
+            Blind Recall {blindRecall ? "ON" : "OFF"}
+          </button>
+
+          <button
+            onClick={() => setRevisionOnly(!revisionOnly)}
+            className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              revisionOnly
+                ? "bg-white text-black border-white"
+                : "bg-surface border-border text-text-secondary hover:text-text-primary hover:border-border-bright"
+            }`}
+          >
+            <Star
+              className={`w-3.5 h-3.5 ${
+                revisionOnly ? "fill-current" : ""
+              }`}
+            />
+            Needs Revision ({revisionCount})
+          </button>
+
+          <span className="ml-auto text-xs text-text-muted">
+            Showing {visibleProblems.length} of {node.problems.length} logged
+          </span>
+        </div>
+      </div>
+
+      {/* + Add Problem Form */}
+      {showAddForm && (
+        <div className="glass rounded-2xl border-border-bright p-5 mb-6 space-y-3.5 fade-in">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary">
+              New Problem
+            </h3>
+            <button
+              onClick={() => setShowAddForm(false)}
+              className="text-xs text-text-muted hover:text-text-primary cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="Problem Number & Title (e.g. 198. House Robber)"
+              className="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+              autoFocus
+            />
+
+            <input
+              type="text"
+              value={newUrl}
+              onChange={(e) => setNewUrl(e.target.value)}
+              placeholder="LeetCode URL (optional)"
+              className="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+            />
+          </div>
+
+          {/* Approach Tag Pills */}
+          <div>
+            <p className="text-[11px] text-text-muted mb-1.5">Approach Tags</p>
+            <div className="flex flex-wrap gap-1.5">
+              {APPROACH_OPTIONS.map((tag) => {
+                const active = newApproaches.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() =>
+                      setNewApproaches((prev) =>
+                        active
+                          ? prev.filter((a) => a !== tag)
+                          : [...prev, tag]
+                      )
+                    }
+                    className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? APPROACH_STYLES[tag]
+                        : "bg-background border-border text-text-muted hover:text-text-secondary"
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Solved toggle + 3-line DP Notes toggle */}
+          <div className="flex items-center justify-between pt-1">
+            <label className="flex items-center gap-2 text-xs text-text-secondary cursor-pointer">
+              <input
+                type="checkbox"
+                checked={newSolved}
+                onChange={(e) => setNewSolved(e.target.checked)}
+                className="accent-white"
+              />
+              Mark as Solved
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setShowNewNotes(!showNewNotes)}
+              className="text-xs text-text-secondary hover:text-text-primary flex items-center gap-1 cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              {showNewNotes ? "Hide DP Notes" : "+ Add 3-Line DP Notes"}
+            </button>
+          </div>
+
+          {showNewNotes && (
+            <div className="space-y-2 pt-2 border-t border-border/60">
               <input
                 type="text"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="Problem Number & Title (e.g. 198. House Robber)"
-                className="w-full bg-background border border-border rounded-xl px-3.5 py-2 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/60"
-                autoFocus
+                value={newState}
+                onChange={(e) => setNewState(e.target.value)}
+                placeholder="State: e.g. dp[i] = max loot from 0..i"
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
               />
-
               <input
                 type="text"
-                value={newUrl}
-                onChange={(e) => setNewUrl(e.target.value)}
-                placeholder="LeetCode URL (optional, e.g. https://leetcode.com/problems/...)"
-                className="w-full bg-background border border-border rounded-xl px-3.5 py-2 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/60"
+                value={newTransition}
+                onChange={(e) => setNewTransition(e.target.value)}
+                placeholder="Transition: e.g. dp[i] = max(nums[i] + dp[i-2], dp[i-1])"
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
               />
-
-              {/* Approach Tag Pills */}
-              <div>
-                <p className="text-[11px] text-text-muted mb-1.5">
-                  Approach Tags
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {APPROACH_OPTIONS.map((tag) => {
-                    const active = newApproaches.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() =>
-                          setNewApproaches((prev) =>
-                            active
-                              ? prev.filter((a) => a !== tag)
-                              : [...prev, tag]
-                          )
-                        }
-                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
-                          active
-                            ? APPROACH_STYLES[tag]
-                            : "bg-background border-border text-text-muted hover:text-text-secondary"
-                        }`}
-                      >
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Solved toggle + 3-line DP Notes toggle */}
-              <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center gap-2 text-xs text-text-secondary cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={newSolved}
-                    onChange={(e) => setNewSolved(e.target.checked)}
-                    className="accent-emerald-500"
-                  />
-                  Mark as Solved
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => setShowNewNotes(!showNewNotes)}
-                  className="text-xs text-purple-300 hover:text-purple-200 flex items-center gap-1 cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  {showNewNotes ? "Hide DP Notes" : "+ Add 3-Line DP Notes"}
-                </button>
-              </div>
-
-              {showNewNotes && (
-                <div className="space-y-2 pt-2 border-t border-border/60">
-                  <input
-                    type="text"
-                    value={newState}
-                    onChange={(e) => setNewState(e.target.value)}
-                    placeholder="State: e.g. dp[i] = max loot from 0..i"
-                    className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-500/60"
-                  />
-                  <input
-                    type="text"
-                    value={newTransition}
-                    onChange={(e) => setNewTransition(e.target.value)}
-                    placeholder="Transition: e.g. dp[i] = max(nums[i] + dp[i-2], dp[i-1])"
-                    className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-500/60"
-                  />
-                  <input
-                    type="text"
-                    value={newBaseCase}
-                    onChange={(e) => setNewBaseCase(e.target.value)}
-                    placeholder="Base Case: e.g. dp[0] = nums[0]"
-                    className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-500/60"
-                  />
-                </div>
-              )}
-
-              <button
-                onClick={handleAddProblem}
-                disabled={!newTitle.trim()}
-                className="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
-              >
-                Save Problem to {node.name}
-              </button>
+              <input
+                type="text"
+                value={newBaseCase}
+                onChange={(e) => setNewBaseCase(e.target.value)}
+                placeholder="Base Case: e.g. dp[0] = nums[0]"
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
+              />
             </div>
           )}
 
-          {/* Problems List */}
-          {visibleProblems.map((problem) => {
-            const hasNotes = Boolean(
-              problem.dpNotes &&
-                (problem.dpNotes.state ||
-                  problem.dpNotes.transition ||
-                  problem.dpNotes.baseCase)
-            );
-            const isExpanded =
-              expandedNotes[problem.id] ?? (hasNotes && blindRecall);
-            const isEditingNotes = editingNotesForId === problem.id;
+          <button
+            onClick={handleAddProblem}
+            disabled={!newTitle.trim()}
+            className="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 text-background text-xs font-bold cursor-pointer"
+          >
+            Save Problem to {node.name}
+          </button>
+        </div>
+      )}
 
-            return (
-              <div
-                key={problem.id}
-                className={`rounded-2xl border p-4 transition-all ${
-                  problem.solved
-                    ? "bg-[#101a16]/70 border-emerald-500/25"
-                    : "bg-[#13141c] border-border hover:border-border-bright"
-                }`}
-              >
-                {/* Row Header */}
-                <div className="flex items-start gap-3">
+      {/* Problems List */}
+      <div className="space-y-3">
+        {visibleProblems.map((problem) => {
+          const hasNotes = Boolean(
+            problem.dpNotes &&
+              (problem.dpNotes.state ||
+                problem.dpNotes.transition ||
+                problem.dpNotes.baseCase)
+          );
+          const isExpanded =
+            expandedNotes[problem.id] ?? (hasNotes && blindRecall);
+          const isEditingNotes = editingNotesForId === problem.id;
+
+          return (
+            <div
+              key={problem.id}
+              className={`rounded-2xl border p-4 sm:p-5 transition-all ${
+                problem.solved
+                  ? "bg-surface border-zinc-700/80"
+                  : "bg-surface/60 border-border hover:border-border-bright"
+              }`}
+            >
+              {/* Row Header */}
+              <div className="flex items-start gap-3.5">
+                <button
+                  onClick={() => toggleSolved(problem.id)}
+                  className="mt-0.5 flex-shrink-0 cursor-pointer"
+                  title={problem.solved ? "Mark unsolved" : "Mark solved"}
+                >
+                  {problem.solved ? (
+                    <CheckCircle2 className="w-5 h-5 text-white check-pop" />
+                  ) : (
+                    <Circle className="w-5 h-5 text-zinc-600 hover:text-zinc-300 transition-colors" />
+                  )}
+                </button>
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm sm:text-base font-semibold text-text-primary">
+                      {problem.title}
+                    </span>
+                    {problem.url && (
+                      <a
+                        href={problem.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors flex-shrink-0"
+                        title="Open on LeetCode"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Approach Tags */}
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+                    {APPROACH_OPTIONS.map((tag) => {
+                      const active = problem.approaches.includes(tag);
+                      return (
+                        <button
+                          key={tag}
+                          onClick={() =>
+                            toggleApproachOnProblem(problem.id, tag)
+                          }
+                          className={`px-2.5 py-0.5 rounded-md border text-[11px] font-semibold transition-all cursor-pointer ${
+                            active
+                              ? APPROACH_STYLES[tag]
+                              : "bg-background/60 border-border text-text-muted hover:text-text-secondary"
+                          }`}
+                          title={`Toggle ${tag}`}
+                        >
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right Actions: Needs Revision Star, Delete */}
+                <div className="flex items-center gap-1 flex-shrink-0">
                   <button
-                    onClick={() => toggleSolved(problem.id)}
-                    className="mt-0.5 flex-shrink-0 cursor-pointer"
-                    title={problem.solved ? "Mark unsolved" : "Mark solved"}
+                    onClick={() => toggleRevision(problem.id)}
+                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      problem.needsRevision
+                        ? "text-white bg-zinc-800 border border-zinc-600"
+                        : "text-text-muted hover:text-text-primary hover:bg-surface-hover"
+                    }`}
+                    title="Toggle Needs Revision"
                   >
-                    {problem.solved ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400 check-pop" />
+                    <Star
+                      className={`w-4 h-4 ${
+                        problem.needsRevision ? "fill-current" : ""
+                      }`}
+                    />
+                  </button>
+
+                  <button
+                    onClick={() => deleteProblem(problem.id)}
+                    className="p-1.5 rounded-lg text-text-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
+                    title="Delete problem"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Collapsible 3-Line DP State Notes Footer */}
+              <div className="mt-3.5 pt-3 border-t border-border/60 pl-8">
+                <div className="flex items-center justify-between">
+                  <button
+                    onClick={() =>
+                      setExpandedNotes((prev) => ({
+                        ...prev,
+                        [problem.id]: !isExpanded,
+                      }))
+                    }
+                    className="text-xs font-medium text-text-secondary hover:text-text-primary flex items-center gap-1 cursor-pointer"
+                  >
+                    {isExpanded ? (
+                      <ChevronDown className="w-3.5 h-3.5" />
                     ) : (
-                      <Circle className="w-5 h-5 text-text-muted hover:text-emerald-400 transition-colors" />
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    )}
+                    3-Line DP State Notes
+                    {hasNotes && blindRecall && (
+                      <span className="ml-1 text-[11px] text-text-muted">
+                        (hover to peek)
+                      </span>
                     )}
                   </button>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-sm font-semibold ${
-                          problem.solved
-                            ? "text-text-primary"
-                            : "text-text-primary"
-                        }`}
-                      >
-                        {problem.title}
-                      </span>
-                      {problem.url && (
-                        <a
-                          href={problem.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-1 rounded-md text-text-muted hover:text-accent hover:bg-accent/10 transition-colors flex-shrink-0"
-                          title="Open on LeetCode"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </div>
-
-                    {/* Approach Tags */}
-                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                      {APPROACH_OPTIONS.map((tag) => {
-                        const active = problem.approaches.includes(tag);
-                        return (
-                          <button
-                            key={tag}
-                            onClick={() =>
-                              toggleApproachOnProblem(problem.id, tag)
-                            }
-                            className={`px-2 py-0.5 rounded-md border text-[10px] font-semibold transition-all cursor-pointer ${
-                              active
-                                ? APPROACH_STYLES[tag]
-                                : "bg-background/60 border-border/70 text-text-muted/60 hover:text-text-secondary"
-                            }`}
-                            title={`Toggle ${tag}`}
-                          >
-                            {tag}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Right Actions: Needs Revision Star, Delete */}
-                  <div className="flex items-center gap-1 flex-shrink-0">
+                  {!isEditingNotes && (
                     <button
-                      onClick={() => toggleRevision(problem.id)}
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                        problem.needsRevision
-                          ? "text-amber-400 bg-amber-500/15"
-                          : "text-text-muted hover:text-amber-400 hover:bg-surface-hover"
-                      }`}
-                      title="Toggle Needs Revision"
+                      onClick={() => startEditNotes(problem)}
+                      className="text-xs text-text-muted hover:text-text-primary flex items-center gap-1 cursor-pointer"
                     >
-                      <Star
-                        className={`w-4 h-4 ${
-                          problem.needsRevision ? "fill-current" : ""
-                        }`}
-                      />
+                      <Pencil className="w-3 h-3" />
+                      {hasNotes ? "Edit" : "Add Notes"}
                     </button>
-
-                    <button
-                      onClick={() => deleteProblem(problem.id)}
-                      className="p-1.5 rounded-lg text-text-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
-                      title="Delete problem"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Collapsible 3-Line DP State Notes Footer */}
-                <div className="mt-3 pt-2.5 border-t border-white/[0.05] pl-8">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() =>
-                        setExpandedNotes((prev) => ({
-                          ...prev,
-                          [problem.id]: !isExpanded,
-                        }))
-                      }
-                      className="text-[11px] font-medium text-purple-300 hover:text-purple-200 flex items-center gap-1 cursor-pointer"
-                    >
-                      {isExpanded ? (
-                        <ChevronDown className="w-3.5 h-3.5" />
-                      ) : (
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      )}
-                      3-Line DP State Notes
-                      {hasNotes && blindRecall && (
-                        <span className="ml-1 text-[10px] text-text-muted">
-                          (hover to peek)
-                        </span>
-                      )}
-                    </button>
-
-                    {!isEditingNotes && (
-                      <button
-                        onClick={() => startEditNotes(problem)}
-                        className="text-[11px] text-text-muted hover:text-text-primary flex items-center gap-1 cursor-pointer"
-                      >
-                        <Pencil className="w-3 h-3" />
-                        {hasNotes ? "Edit" : "Add Notes"}
-                      </button>
-                    )}
-                  </div>
-
-                  {isExpanded && (
-                    <div className="mt-2">
-                      {isEditingNotes ? (
-                        <div className="space-y-2">
-                          <input
-                            type="text"
-                            value={editNotesDraft.state}
-                            onChange={(e) =>
-                              setEditNotesDraft((d) => ({
-                                ...d,
-                                state: e.target.value,
-                              }))
-                            }
-                            placeholder="State: dp[i] = ..."
-                            className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:border-purple-500/60"
-                          />
-                          <input
-                            type="text"
-                            value={editNotesDraft.transition}
-                            onChange={(e) =>
-                              setEditNotesDraft((d) => ({
-                                ...d,
-                                transition: e.target.value,
-                              }))
-                            }
-                            placeholder="Transition: dp[i] = ..."
-                            className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:border-purple-500/60"
-                          />
-                          <input
-                            type="text"
-                            value={editNotesDraft.baseCase}
-                            onChange={(e) =>
-                              setEditNotesDraft((d) => ({
-                                ...d,
-                                baseCase: e.target.value,
-                              }))
-                            }
-                            placeholder="Base Case: dp[0] = ..."
-                            className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:border-purple-500/60"
-                          />
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => saveEditedNotes(problem.id)}
-                              className="px-3 py-1 rounded-lg bg-accent text-white text-xs font-semibold cursor-pointer"
-                            >
-                              Save Notes
-                            </button>
-                            <button
-                              onClick={() => setEditingNotesForId(null)}
-                              className="px-2.5 py-1 text-xs text-text-muted hover:text-text-primary cursor-pointer"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        </div>
-                      ) : hasNotes ? (
-                        <div
-                          className={`rounded-xl bg-background/80 border border-border/80 p-3 space-y-1.5 text-xs font-mono transition-all duration-200 ${
-                            blindRecall
-                              ? "blur-sm hover:blur-none select-none cursor-help"
-                              : ""
-                          }`}
-                        >
-                          {problem.dpNotes?.state && (
-                            <p className="text-text-secondary">
-                              <span className="text-purple-400 font-bold">
-                                State:{" "}
-                              </span>
-                              {problem.dpNotes.state}
-                            </p>
-                          )}
-                          {problem.dpNotes?.transition && (
-                            <p className="text-text-secondary">
-                              <span className="text-cyan-400 font-bold">
-                                Transition:{" "}
-                              </span>
-                              {problem.dpNotes.transition}
-                            </p>
-                          )}
-                          {problem.dpNotes?.baseCase && (
-                            <p className="text-text-secondary">
-                              <span className="text-emerald-400 font-bold">
-                                Base Case:{" "}
-                              </span>
-                              {problem.dpNotes.baseCase}
-                            </p>
-                          )}
-                        </div>
-                      ) : (
-                        <p className="text-xs text-text-muted italic">
-                          No state notes added yet. Click &quot;Add Notes&quot; to record State, Transition, and Base Case.
-                        </p>
-                      )}
-                    </div>
                   )}
                 </div>
-              </div>
-            );
-          })}
 
-          {visibleProblems.length === 0 && (
-            <div className="text-center py-12 text-text-muted">
-              <p className="text-sm font-medium text-text-secondary mb-1">
-                {revisionOnly
-                  ? "No problems flagged for revision here"
-                  : `No problems logged in ${node.name} yet`}
-              </p>
-              <p className="text-xs">
-                {revisionOnly
-                  ? "Star a problem with the ★ icon to review it later."
-                  : 'Click "+ Add Problem" above to start logging your grind.'}
-              </p>
+                {isExpanded && (
+                  <div className="mt-2.5">
+                    {isEditingNotes ? (
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          value={editNotesDraft.state}
+                          onChange={(e) =>
+                            setEditNotesDraft((d) => ({
+                              ...d,
+                              state: e.target.value,
+                            }))
+                          }
+                          placeholder="State: dp[i] = ..."
+                          className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-bright"
+                        />
+                        <input
+                          type="text"
+                          value={editNotesDraft.transition}
+                          onChange={(e) =>
+                            setEditNotesDraft((d) => ({
+                              ...d,
+                              transition: e.target.value,
+                            }))
+                          }
+                          placeholder="Transition: dp[i] = ..."
+                          className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-bright"
+                        />
+                        <input
+                          type="text"
+                          value={editNotesDraft.baseCase}
+                          onChange={(e) =>
+                            setEditNotesDraft((d) => ({
+                              ...d,
+                              baseCase: e.target.value,
+                            }))
+                          }
+                          placeholder="Base Case: dp[0] = ..."
+                          className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-text-primary focus:outline-none focus:border-border-bright"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => saveEditedNotes(problem.id)}
+                            className="px-3.5 py-1.5 rounded-lg bg-accent text-background text-xs font-bold cursor-pointer"
+                          >
+                            Save Notes
+                          </button>
+                          <button
+                            onClick={() => setEditingNotesForId(null)}
+                            className="px-2.5 py-1.5 text-xs text-text-muted hover:text-text-primary cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : hasNotes ? (
+                      <div
+                        className={`rounded-xl bg-background border border-border p-3.5 space-y-1.5 text-xs font-mono transition-all duration-200 ${
+                          blindRecall
+                            ? "blur-sm hover:blur-none select-none cursor-help"
+                            : ""
+                        }`}
+                      >
+                        {problem.dpNotes?.state && (
+                          <p className="text-zinc-300">
+                            <span className="text-white font-bold">
+                              State:{" "}
+                            </span>
+                            {problem.dpNotes.state}
+                          </p>
+                        )}
+                        {problem.dpNotes?.transition && (
+                          <p className="text-zinc-300">
+                            <span className="text-zinc-200 font-bold">
+                              Transition:{" "}
+                            </span>
+                            {problem.dpNotes.transition}
+                          </p>
+                        )}
+                        {problem.dpNotes?.baseCase && (
+                          <p className="text-zinc-300">
+                            <span className="text-zinc-400 font-bold">
+                              Base Case:{" "}
+                            </span>
+                            {problem.dpNotes.baseCase}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-text-muted italic">
+                        No state notes added yet. Click &quot;Add Notes&quot; to
+                        record State, Transition, and Base Case.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
-          )}
-        </div>
-      </aside>
+          );
+        })}
+
+        {visibleProblems.length === 0 && (
+          <div className="glass rounded-2xl text-center py-14 text-text-muted">
+            <p className="text-sm font-medium text-text-secondary mb-1">
+              {revisionOnly
+                ? "No problems flagged for revision here"
+                : `No problems logged in ${node.name} yet`}
+            </p>
+            <p className="text-xs">
+              {revisionOnly
+                ? "Star a problem with the ★ icon to review it later."
+                : 'Click "+ Add Problem" above to start logging your grind.'}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

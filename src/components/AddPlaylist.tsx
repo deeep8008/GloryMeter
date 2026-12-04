@@ -88,8 +88,8 @@ export default function AddPlaylist({ onAdd }: AddPlaylistProps) {
       {step === "url" ? (
         <div className="space-y-4">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
-              <LinkIcon className="w-5 h-5 text-accent" />
+            <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+              <LinkIcon className="w-5 h-5 text-white" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-text-primary">
@@ -111,7 +111,7 @@ export default function AddPlaylist({ onAdd }: AddPlaylistProps) {
               }}
               onKeyDown={(e) => e.key === "Enter" && handleFetch()}
               placeholder="https://youtube.com/playlist?list=..."
-              className="w-full bg-background border border-border rounded-xl px-4 py-3.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20 transition-all text-sm"
+              className="w-full bg-background border border-border rounded-xl px-4 py-3.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright transition-all text-sm"
             />
           </div>
 
@@ -125,7 +125,7 @@ export default function AddPlaylist({ onAdd }: AddPlaylistProps) {
           <button
             onClick={handleFetch}
             disabled={!url.trim() || loading}
-            className="w-full py-3 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 disabled:cursor-not-allowed text-background font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <>
@@ -218,7 +218,7 @@ export default function AddPlaylist({ onAdd }: AddPlaylistProps) {
             <button
               onClick={handleCreate}
               disabled={loading}
-              className="flex-1 py-3 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 text-white font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 py-3 rounded-xl bg-accent hover:bg-accent-dim disabled:opacity-40 text-background font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <>

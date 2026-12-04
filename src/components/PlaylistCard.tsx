@@ -114,11 +114,7 @@ export default function PlaylistCard({
       {/* Progress Bar */}
       <div className="relative h-2.5 bg-background rounded-full overflow-hidden mb-4">
         <div
-          className={`absolute left-0 top-0 h-full rounded-full transition-all duration-700 ${
-            isComplete
-              ? "bg-gradient-to-r from-success to-emerald-400"
-              : "bg-gradient-to-r from-accent to-cyan-400"
-          }`}
+          className="absolute left-0 top-0 h-full rounded-full transition-all duration-700 bg-gradient-to-r from-zinc-400 to-white"
           style={{ width: `${percent}%` }}
         />
         {!isComplete && (
@@ -134,10 +130,10 @@ export default function PlaylistCard({
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5 text-xs">
             {isComplete ? (
-              <Trophy className="w-3.5 h-3.5 text-success" />
+              <Trophy className="w-3.5 h-3.5 text-white" />
             ) : (
               <TrendingUp
-                className={`w-3.5 h-3.5 ${isAhead ? "text-success" : "text-warning"}`}
+                className={`w-3.5 h-3.5 ${isAhead ? "text-zinc-200" : "text-zinc-500"}`}
               />
             )}
             <span className="text-text-secondary font-medium">
@@ -154,19 +150,13 @@ export default function PlaylistCard({
 
           {streak > 0 && (
             <div className="flex items-center gap-1.5 text-xs">
-              <Flame className="w-3.5 h-3.5 text-warning" />
+              <Flame className="w-3.5 h-3.5 text-zinc-300" />
               <span className="text-text-secondary">{streak}d streak</span>
             </div>
           )}
         </div>
 
-        <span
-          className={`text-sm font-bold ${
-            isComplete ? "text-success" : "text-accent"
-          }`}
-        >
-          {percent}%
-        </span>
+        <span className="text-sm font-bold text-white">{percent}%</span>
       </div>
     </div>
   );

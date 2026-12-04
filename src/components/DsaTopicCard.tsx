@@ -28,24 +28,24 @@ export default function DsaTopicCard({
 
   return (
     <div
-      className={`glass rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:border-emerald-500/40 hover:scale-[1.01] group fade-in ${
-        isComplete ? "border-success/30 glow-success" : ""
+      className={`glass rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:border-border-bright hover:scale-[1.01] group fade-in ${
+        isComplete ? "border-white/40 glow-success" : ""
       }`}
       onClick={() => onSelect(topic.id)}
     >
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center flex-shrink-0">
-            <GitBranch className="w-5 h-5 text-emerald-400" />
+          <div className="w-11 h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center flex-shrink-0">
+            <GitBranch className="w-5 h-5 text-zinc-200" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded border bg-purple-500/10 border-purple-500/25 text-purple-300">
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded border bg-zinc-900 border-zinc-700 text-zinc-300">
                 {nodeCount} Patterns
               </span>
               {revisionCount > 0 && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded border bg-amber-500/10 border-amber-500/25 text-amber-400 flex items-center gap-1">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded border bg-zinc-900 border-zinc-700 text-zinc-200 flex items-center gap-1">
                   <Star className="w-2.5 h-2.5 fill-current" />
                   {revisionCount} Revision
                 </span>
@@ -66,7 +66,11 @@ export default function DsaTopicCard({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              if (confirm(`Delete topic "${topic.title}" and all its pattern nodes?`)) {
+              if (
+                confirm(
+                  `Delete topic "${topic.title}" and all its pattern nodes?`
+                )
+              ) {
                 onDelete(topic.id);
               }
             }}
@@ -75,18 +79,14 @@ export default function DsaTopicCard({
           >
             <Trash2 className="w-4 h-4" />
           </button>
-          <ChevronRight className="w-5 h-5 text-text-muted group-hover:text-emerald-400 transition-colors" />
+          <ChevronRight className="w-5 h-5 text-text-muted group-hover:text-white transition-colors" />
         </div>
       </div>
 
       {/* Progress Bar */}
       <div className="relative h-2.5 bg-background rounded-full overflow-hidden mb-4">
         <div
-          className={`absolute left-0 top-0 h-full rounded-full transition-all duration-700 ${
-            isComplete
-              ? "bg-gradient-to-r from-emerald-500 to-teal-300"
-              : "bg-gradient-to-r from-purple-500 via-accent to-emerald-400"
-          }`}
+          className="absolute left-0 top-0 h-full rounded-full transition-all duration-700 bg-gradient-to-r from-zinc-400 to-white"
           style={{ width: `${percent}%` }}
         />
         {!isComplete && percent > 0 && (
@@ -102,9 +102,9 @@ export default function DsaTopicCard({
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5 text-xs">
             {isComplete ? (
-              <Trophy className="w-3.5 h-3.5 text-success" />
+              <Trophy className="w-3.5 h-3.5 text-white" />
             ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-zinc-300" />
             )}
             <span className="text-text-secondary font-medium">
               {solved} / {target} solved
@@ -112,13 +112,7 @@ export default function DsaTopicCard({
           </div>
         </div>
 
-        <span
-          className={`text-sm font-bold ${
-            isComplete ? "text-success" : "text-emerald-400"
-          }`}
-        >
-          {percent}%
-        </span>
+        <span className="text-sm font-bold text-white">{percent}%</span>
       </div>
     </div>
   );

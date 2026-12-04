@@ -150,7 +150,7 @@ export default function PlaylistView({
         particleCount: 50,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ["#8b5cf6", "#06b6d4", "#f59e0b"],
+        colors: ["#ffffff", "#d4d4d8", "#71717a"],
       });
     } catch {
       // Ignore if confetti fails
@@ -168,14 +168,14 @@ export default function PlaylistView({
           angle: 60,
           spread: 55,
           origin: { x: 0 },
-          colors: ["#10b981", "#8b5cf6", "#f59e0b", "#ec4899"],
+          colors: ["#ffffff", "#e4e4e7", "#a1a1aa", "#52525b"],
         });
         confetti({
           particleCount: 5,
           angle: 120,
           spread: 55,
           origin: { x: 1 },
-          colors: ["#10b981", "#8b5cf6", "#f59e0b", "#ec4899"],
+          colors: ["#ffffff", "#e4e4e7", "#a1a1aa", "#52525b"],
         });
 
         if (Date.now() < end) {
@@ -309,13 +309,13 @@ export default function PlaylistView({
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={() => setShowKnowledgeVault(true)}
-            className="px-3 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border text-text-primary text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="View all your study notes"
           >
             <Brain className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Vault</span>
             {totalNotesCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-purple-500 text-white text-[10px] flex items-center justify-center font-bold">
+              <span className="w-4 h-4 rounded-full bg-white text-black text-[10px] flex items-center justify-center font-bold">
                 {totalNotesCount}
               </span>
             )}
@@ -323,7 +323,7 @@ export default function PlaylistView({
 
           <button
             onClick={() => setShowProofCard(true)}
-            className="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-dim text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-md shadow-accent/20"
+            className="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-dim text-background text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Generate shareable trophy graphic"
           >
             <Share2 className="w-3.5 h-3.5" />
@@ -339,7 +339,7 @@ export default function PlaylistView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-3">
             <div
-              className={`w-12 h-12 rounded-xl ${currentTier.bg} border ${currentTier.border} flex items-center justify-center text-2xl flex-shrink-0`}
+              className={`w-12 h-12 rounded-xl ${currentTier.bg} border ${currentTier.border} flex items-center justify-center text-sm font-mono font-bold text-white flex-shrink-0`}
             >
               {currentTier.icon}
             </div>
@@ -365,15 +365,15 @@ export default function PlaylistView({
                 <p className="text-xs text-text-muted">
                   Next Tier:{" "}
                   <span className="font-semibold text-text-primary">
-                    {nextTier.icon} {nextTier.title} ({nextTier.minPercent}%)
+                    {nextTier.title} ({nextTier.minPercent}%)
                   </span>
                 </p>
-                <p className="text-[11px] text-accent mt-0.5">
+                <p className="text-[11px] text-zinc-300 mt-0.5">
                   {percentToNext}% progress toward next rank
                 </p>
               </div>
             ) : (
-              <span className="text-xs font-bold text-emerald-400 flex items-center sm:justify-end gap-1">
+              <span className="text-xs font-bold text-white flex items-center sm:justify-end gap-1">
                 <Sparkles className="w-3.5 h-3.5" /> Max Rank Achieved
               </span>
             )}
@@ -414,21 +414,11 @@ export default function PlaylistView({
       <div className="glass rounded-2xl p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
           <span className="text-sm text-text-secondary">Overall Mastery</span>
-          <span
-            className={`text-2xl font-black ${
-              isComplete ? "text-success" : "gradient-text"
-            }`}
-          >
-            {percent}%
-          </span>
+          <span className="text-2xl font-black gradient-text">{percent}%</span>
         </div>
         <div className="relative h-4 bg-background rounded-full overflow-hidden">
           <div
-            className={`absolute left-0 top-0 h-full rounded-full transition-all duration-700 ${
-              isComplete
-                ? "bg-gradient-to-r from-success to-emerald-400"
-                : "bg-gradient-to-r from-accent via-purple-400 to-cyan-400"
-            }`}
+            className="absolute left-0 top-0 h-full rounded-full transition-all duration-700 bg-gradient-to-r from-zinc-400 to-white"
             style={{ width: `${percent}%` }}
           />
           {!isComplete && (
@@ -440,7 +430,7 @@ export default function PlaylistView({
           {/* Expected progress indicator marker */}
           {!isComplete && (
             <div
-              className="absolute top-0 h-full w-0.5 bg-warning/80"
+              className="absolute top-0 h-full w-0.5 bg-zinc-400/80"
               style={{
                 left: `${Math.round((expectedProgress / total) * 100)}%`,
               }}
@@ -451,7 +441,7 @@ export default function PlaylistView({
 
         <div className="flex items-center justify-between mt-2.5">
           <span className="text-xs text-text-muted">
-            {isAhead ? "🔥 Ahead of target schedule!" : "⚡ Push harder!"}
+            {isAhead ? "Ahead of target schedule" : "Push harder"}
           </span>
           {!isComplete && (
             <span className="text-xs text-text-muted">
@@ -466,7 +456,7 @@ export default function PlaylistView({
         {!isComplete && (
           <button
             onClick={() => markTodayBatch(playlist.videosPerDay)}
-            className="flex-1 py-3 rounded-xl bg-accent/15 hover:bg-accent/25 border border-accent/30 text-accent font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 py-3 rounded-xl bg-accent hover:bg-accent-dim text-background font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <Play className="w-4 h-4 fill-current" />
             Log Today ({playlist.videosPerDay} videos)
@@ -476,7 +466,7 @@ export default function PlaylistView({
           onClick={() => setShowStats(!showStats)}
           className={`px-4 py-3 rounded-xl border text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
             showStats
-              ? "bg-surface-hover border-accent/40 text-accent"
+              ? "bg-surface-hover border-border-bright text-white"
               : "bg-surface border-border text-text-secondary"
           }`}
         >
@@ -498,9 +488,9 @@ export default function PlaylistView({
       {/* Completion Banner */}
       {isComplete && (
         <div className="glass rounded-2xl p-8 mb-6 text-center glow-success fade-in relative overflow-hidden">
-          <Trophy className="w-16 h-16 text-success mx-auto mb-4 animate-bounce" />
-          <h2 className="text-2xl font-black text-success mb-2">
-            GLORY ACHIEVED! 👑
+          <Trophy className="w-16 h-16 text-white mx-auto mb-4 animate-bounce" />
+          <h2 className="text-2xl font-black text-white mb-2">
+            GLORY ACHIEVED
           </h2>
           <p className="text-text-secondary text-sm max-w-md mx-auto mb-5">
             You conquered all {total} videos ({totalFormatted} of study time) in{" "}
@@ -508,7 +498,7 @@ export default function PlaylistView({
           </p>
           <button
             onClick={() => setShowProofCard(true)}
-            className="px-6 py-2.5 rounded-xl bg-success hover:bg-success-dim text-white font-bold text-sm transition-all inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-success/20"
+            className="px-6 py-2.5 rounded-xl bg-accent hover:bg-accent-dim text-background font-bold text-sm transition-all inline-flex items-center gap-2 cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
             Claim & Share Proof of Grind
@@ -525,7 +515,7 @@ export default function PlaylistView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search videos or personal notes..."
-            className="w-full bg-surface border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/50 transition-all"
+            className="w-full bg-surface border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright transition-all"
           />
         </div>
         <div className="flex gap-1 bg-surface rounded-xl p-1 border border-border overflow-x-auto">
@@ -541,9 +531,9 @@ export default function PlaylistView({
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 filter === f.key
-                  ? "bg-accent text-white"
+                  ? "bg-accent text-background"
                   : "text-text-muted hover:text-text-secondary"
               }`}
             >
@@ -623,7 +613,7 @@ function VideoRow({
     <div
       className={`rounded-xl border transition-all p-3 ${
         video.completed
-          ? "bg-[#101915]/60 border-emerald-950 hover:border-emerald-800/40"
+          ? "bg-surface border-zinc-700/80"
           : "bg-surface/60 border-border/70 hover:border-border-bright"
       }`}
     >
@@ -638,9 +628,9 @@ function VideoRow({
           title={video.completed ? "Mark incomplete" : "Mark complete"}
         >
           {video.completed ? (
-            <CheckCircle2 className="w-5 h-5 text-success check-pop" />
+            <CheckCircle2 className="w-5 h-5 text-white check-pop" />
           ) : (
-            <Circle className="w-5 h-5 text-text-muted hover:text-accent transition-colors" />
+            <Circle className="w-5 h-5 text-text-muted hover:text-white transition-colors" />
           )}
         </button>
 
@@ -675,7 +665,7 @@ function VideoRow({
           }}
           className={`p-1.5 rounded-lg transition-all flex-shrink-0 cursor-pointer ${
             video.note
-              ? "text-purple-400 bg-purple-500/10 hover:bg-purple-500/20"
+              ? "text-white bg-zinc-800 hover:bg-zinc-700"
               : "text-text-muted hover:text-text-primary hover:bg-surface-hover"
           }`}
           title={video.note ? "Edit Takeaway Note" : "Add 1-Line Takeaway"}
@@ -710,12 +700,12 @@ function VideoRow({
                 onChange={(e) => setNoteText(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSaveNote()}
                 placeholder="Write a 1-line key takeaway... (e.g. '0/1 Knapsack recurrence')"
-                className="flex-1 bg-background border border-border rounded-lg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-500"
+                className="flex-1 bg-background border border-border rounded-lg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-bright"
                 autoFocus
               />
               <button
                 onClick={handleSaveNote}
-                className="px-2.5 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-accent text-background text-xs font-bold cursor-pointer"
               >
                 Save
               </button>
@@ -729,11 +719,11 @@ function VideoRow({
           ) : (
             <div
               onClick={() => setEditingNote(true)}
-              className="flex items-center gap-2 text-xs text-purple-300 font-mono bg-purple-500/[0.05] border border-purple-500/10 rounded-lg px-2.5 py-1 cursor-pointer hover:border-purple-500/30 transition-colors"
+              className="flex items-center gap-2 text-xs text-zinc-200 font-mono bg-zinc-900/80 border border-zinc-800 rounded-lg px-2.5 py-1 cursor-pointer hover:border-zinc-600 transition-colors"
               title="Click to edit"
             >
-              <span className="text-[10px] text-purple-400 uppercase tracking-wider font-bold">
-                💡 Takeaway:
+              <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold">
+                Note:
               </span>
               <span className="truncate flex-1">{video.note}</span>
             </div>
@@ -758,9 +748,9 @@ function StatCard({
   accent: string;
 }) {
   const colorMap: Record<string, string> = {
-    accent: "text-accent border-accent/20 bg-accent/5",
-    success: "text-success border-success/20 bg-success/5",
-    warning: "text-warning border-warning/20 bg-warning/5",
+    accent: "text-white border-border bg-surface",
+    success: "text-zinc-100 border-zinc-700 bg-zinc-900/70",
+    warning: "text-zinc-200 border-border bg-surface",
     danger: "text-danger border-danger/20 bg-danger/5",
   };
   const cls = colorMap[accent] || colorMap.accent;
