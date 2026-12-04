@@ -17,8 +17,6 @@ import {
   playGlorySound,
 } from "@/lib/sound";
 import GrindHeatmap from "./GrindHeatmap";
-import GloryProofCard from "./GloryProofCard";
-import KnowledgeVaultModal from "./KnowledgeVaultModal";
 import confetti from "canvas-confetti";
 import {
   ArrowLeft,
@@ -29,16 +27,12 @@ import {
   Clock,
   Flame,
   TrendingUp,
-  Calendar,
   Play,
   Search,
   Filter,
   BarChart3,
-  Share2,
-  Brain,
   MessageSquare,
   Sparkles,
-  Zap,
 } from "lucide-react";
 
 interface PlaylistViewProps {
@@ -59,8 +53,6 @@ export default function PlaylistView({
   const [search, setSearch] = useState("");
   const [sort] = useState<SortType>("position");
   const [showStats, setShowStats] = useState(true);
-  const [showProofCard, setShowProofCard] = useState(false);
-  const [showKnowledgeVault, setShowKnowledgeVault] = useState(false);
 
   const prevPercentRef = useRef<number | null>(null);
 
@@ -123,27 +115,6 @@ export default function PlaylistView({
     checkDate.setDate(checkDate.getDate() - 1);
   }
 
-  // Check for Rank level-up or 100% glory completion
-  useEffect(() => {
-    if (prevPercentRef.current !== null && prevPercentRef.current !== percent) {
-      const prev = prevPercentRef.current;
-      // Reached 100%
-      if (percent === 100 && prev < 100) {
-        playGlorySound();
-        triggerGloryCelebration();
-      } else if (percent > prev) {
-        // Check if crossed 25, 50, 75 thresholds
-        const thresholds = [25, 50, 75];
-        const crossed = thresholds.some((t) => prev < t && percent >= t);
-        if (crossed) {
-          playLevelUpSound();
-          triggerMicroCelebration();
-        }
-      }
-    }
-    prevPercentRef.current = percent;
-  }, [percent]);
-
   const triggerMicroCelebration = () => {
     try {
       confetti({
@@ -187,6 +158,27 @@ export default function PlaylistView({
       // Ignore
     }
   };
+
+  // Check for Rank level-up or 100% glory completion
+  useEffect(() => {
+    if (prevPercentRef.current !== null && prevPercentRef.current !== percent) {
+      const prev = prevPercentRef.current;
+      // Reached 100%
+      if (percent === 100 && prev < 100) {
+        playGlorySound();
+        triggerGloryCelebration();
+      } else if (percent > prev) {
+        // Check if crossed 25, 50, 75 thresholds
+        const thresholds = [25, 50, 75];
+        const crossed = thresholds.some((t) => prev < t && percent >= t);
+        if (crossed) {
+          playLevelUpSound();
+          triggerMicroCelebration();
+        }
+      }
+    }
+    prevPercentRef.current = percent;
+  }, [percent]);
 
   // Filtered & sorted videos
   const filteredVideos = useMemo(() => {
@@ -282,53 +274,21 @@ export default function PlaylistView({
     onUpdate(updated);
   };
 
-  const totalNotesCount = playlist.videos.filter(
-    (v) => v.note && v.note.trim().length > 0
-  ).length;
-
   return (
     <div className="max-w-4xl mx-auto fade-in pb-12">
       {/* Header Bar */}
-      <div className="flex items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            onClick={onBack}
-            className="p-2 rounded-xl hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-colors cursor-pointer flex-shrink-0"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold text-text-primary truncate">
-              {playlist.title}
-            </h1>
-            <p className="text-xs text-text-muted">{playlist.channelTitle}</p>
-          </div>
-        </div>
-
-        {/* Action Pills */}
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button
-            onClick={() => setShowKnowledgeVault(true)}
-            className="px-3 py-2 rounded-xl bg-[#0E151F] hover:bg-[#141E2B] border border-[#1B2838] hover:border-[#00F0FF]/50 text-[#F8FAFC] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-            title="View all your study notes"
-          >
-            <Brain className="w-3.5 h-3.5 text-[#00F0FF]" />
-            <span className="hidden sm:inline">Vault</span>
-            {totalNotesCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#00F0FF] text-[#070B10] text-[10px] flex items-center justify-center font-bold">
-                {totalNotesCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setShowProofCard(true)}
-            className="px-3.5 py-2 rounded-xl bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_16px_rgba(0,240,255,0.2)]"
-            title="Generate shareable trophy graphic"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export Glory</span>
-          </button>
+      <div className="flex items-center gap-3 mb-6">
+        <button
+          onClick={onBack}
+          className="p-2 rounded-xl hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-colors cursor-pointer flex-shrink-0"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-text-primary truncate">
+            {playlist.title}
+          </h1>
+          <p className="text-xs text-text-muted">{playlist.channelTitle}</p>
         </div>
       </div>
 
@@ -500,17 +460,10 @@ export default function PlaylistView({
           <h2 className="text-2xl font-black text-[#00FF9D] mb-2">
             GLORY ACHIEVED
           </h2>
-          <p className="text-[#8B9EB3] text-sm max-w-md mx-auto mb-5">
+          <p className="text-[#8B9EB3] text-sm max-w-md mx-auto">
             You conquered all {total} videos ({totalFormatted} of study time) in{" "}
             {daysElapsed} days!
           </p>
-          <button
-            onClick={() => setShowProofCard(true)}
-            className="px-6 py-2.5 rounded-xl bg-[#00FF9D] hover:bg-[#00D986] text-[#070B10] font-bold text-sm transition-all inline-flex items-center gap-2 cursor-pointer"
-          >
-            <Share2 className="w-4 h-4" />
-            Claim & Share Proof of Grind
-          </button>
         </div>
       )}
 
@@ -578,23 +531,6 @@ export default function PlaylistView({
           <Filter className="w-8 h-8 mx-auto mb-3 opacity-50" />
           <p className="text-sm">No videos match your filter</p>
         </div>
-      )}
-
-      {/* Modals */}
-      {showProofCard && (
-        <GloryProofCard
-          playlist={playlist}
-          streak={streak}
-          onClose={() => setShowProofCard(false)}
-        />
-      )}
-
-      {showKnowledgeVault && (
-        <KnowledgeVaultModal
-          playlistTitle={playlist.title}
-          videos={playlist.videos}
-          onClose={() => setShowKnowledgeVault(false)}
-        />
       )}
     </div>
   );
