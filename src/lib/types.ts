@@ -27,3 +27,45 @@ export interface DayLog {
   date: string; // YYYY-MM-DD
   completedVideoIds: string[];
 }
+
+export type ApproachTag = "Top-Down" | "Bottom-Up" | "Space-Optimized";
+
+export interface DpStateNotes {
+  state: string;
+  transition: string;
+  baseCase: string;
+}
+
+export interface DsaProblem {
+  id: string;
+  title: string; // e.g. "198. House Robber"
+  url?: string;
+  solved: boolean;
+  solvedAt?: string;
+  approaches: ApproachTag[];
+  needsRevision?: boolean;
+  dpNotes?: DpStateNotes;
+}
+
+export interface PatternNode {
+  id: string;
+  name: string;
+  targetCount: number;
+  parentIds: string[]; // ["__root__"] for direct root children, or node IDs
+  problems: DsaProblem[];
+}
+
+export interface DsaTopic {
+  id: string;
+  title: string;
+  description?: string;
+  createdAt: string;
+  nodes: PatternNode[];
+}
+
+export interface GloryMeterBackup {
+  version: number;
+  exportedAt: string;
+  playlists: Playlist[];
+  dsaTopics: DsaTopic[];
+}
