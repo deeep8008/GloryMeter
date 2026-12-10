@@ -265,12 +265,10 @@ export function NotionNotesViewer({
   content,
   blurred = false,
   onContentChange,
-  onStartEditNotes,
 }: {
   content: string;
   blurred?: boolean;
   onContentChange?: (nextContent: string) => void;
-  onStartEditNotes?: () => void;
 }) {
   const rawLines = useMemo(
     () => content.replace(/\r\n/g, "\n").split("\n"),
@@ -307,17 +305,8 @@ export function NotionNotesViewer({
 
   return (
     <div
-      onClick={() => {
-        if (!blurred && onStartEditNotes) {
-          onStartEditNotes();
-        }
-      }}
       className={`notes-markdown rounded-xl bg-[#070B10] border border-[#1B2838] p-4 space-y-2 max-h-[520px] overflow-y-auto transition-all duration-200 ${
-        blurred
-          ? "blur-sm hover:blur-none select-none cursor-help"
-          : onStartEditNotes
-          ? "cursor-text hover:border-[#273A50]"
-          : ""
+        blurred ? "blur-sm hover:blur-none select-none cursor-help" : ""
       }`}
     >
       <ReactMarkdown

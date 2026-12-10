@@ -611,7 +611,6 @@ export default function PatternProblemDrawer({
                         onContentChange={(nextContent) =>
                           updateProblemNotesLive(problem.id, nextContent)
                         }
-                        onStartEditNotes={() => startEditNotes(problem)}
                       />
                     ) : (
                       <div
