@@ -3,7 +3,6 @@
 import { useState, useMemo } from "react";
 import {
   ApproachTag,
-  DpStateNotes,
   DsaProblem,
   DsaTopic,
   PatternNode,
@@ -11,6 +10,10 @@ import {
 import { saveDsaTopic } from "@/lib/store";
 import { generateId } from "@/lib/youtube";
 import { playCheckSound, playUncheckSound } from "@/lib/sound";
+import NotionNotesEditor, {
+  NotionNotesViewer,
+  getProblemNotesText,
+} from "@/components/NotionNotesEditor";
 import confetti from "canvas-confetti";
 import {
   ArrowLeft,
@@ -25,7 +28,7 @@ import {
   ChevronRight,
   Trash2,
   Pencil,
-  Layers,
+  FileText,
 } from "lucide-react";
 
 interface PatternProblemDrawerProps {
@@ -64,14 +67,10 @@ export default function PatternProblemDrawer({
   const [revisionOnly, setRevisionOnly] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
 
-  // Expanded DP State Notes per problem ID
+  // Expanded Notes per problem ID
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
   const [editingNotesForId, setEditingNotesForId] = useState<string | null>(null);
-  const [editNotesDraft, setEditNotesDraft] = useState<DpStateNotes>({
-    state: "",
-    transition: "",
-    baseCase: "",
-  });
+  const [editNotesDraft, setEditNotesDraft] = useState("");
 
   // Add Problem Form state
   const [newTitle, setNewTitle] = useState("");
@@ -79,9 +78,7 @@ export default function PatternProblemDrawer({
   const [newSolved, setNewSolved] = useState(false);
   const [newApproaches, setNewApproaches] = useState<ApproachTag[]>([]);
   const [showNewNotes, setShowNewNotes] = useState(false);
-  const [newState, setNewState] = useState("");
-  const [newTransition, setNewTransition] = useState("");
-  const [newBaseCase, setNewBaseCase] = useState("");
+  const [newNotes, setNewNotes] = useState("");
 
   const solvedCount = node.problems.filter((p) => p.solved).length;
   const targetCount = Math.max(1, node.targetCount || 1);
@@ -168,23 +165,16 @@ export default function PatternProblemDrawer({
   const startEditNotes = (problem: DsaProblem) => {
     setEditingNotesForId(problem.id);
     setExpandedNotes((prev) => ({ ...prev, [problem.id]: true }));
-    setEditNotesDraft({
-      state: problem.dpNotes?.state || "",
-      transition: problem.dpNotes?.transition || "",
-      baseCase: problem.dpNotes?.baseCase || "",
-    });
+    setEditNotesDraft(getProblemNotesText(problem));
   };
 
   const saveEditedNotes = (problemId: string) => {
-    const cleaned: DpStateNotes = {
-      state: editNotesDraft.state.trim(),
-      transition: editNotesDraft.transition.trim(),
-      baseCase: editNotesDraft.baseCase.trim(),
-    };
-    const hasAny = cleaned.state || cleaned.transition || cleaned.baseCase;
+    const trimmed = editNotesDraft.trim();
     persistNodeProblems(
       node.problems.map((p) =>
-        p.id === problemId ? { ...p, dpNotes: hasAny ? cleaned : undefined } : p
+        p.id === problemId
+          ? { ...p, notes: trimmed || undefined, dpNotes: undefined }
+          : p
       )
     );
     setEditingNotesForId(null);
@@ -194,8 +184,7 @@ export default function PatternProblemDrawer({
     const title = newTitle.trim();
     if (!title) return;
 
-    const hasNotes =
-      newState.trim() || newTransition.trim() || newBaseCase.trim();
+    const trimmedNotes = newNotes.trim();
 
     const created: DsaProblem = {
       id: `prob_${generateId()}`,
@@ -205,13 +194,7 @@ export default function PatternProblemDrawer({
       solvedAt: newSolved ? new Date().toISOString() : undefined,
       approaches: newApproaches,
       needsRevision: false,
-      dpNotes: hasNotes
-        ? {
-            state: newState.trim(),
-            transition: newTransition.trim(),
-            baseCase: newBaseCase.trim(),
-          }
-        : undefined,
+      notes: trimmedNotes || undefined,
     };
 
     if (newSolved) {
@@ -224,9 +207,7 @@ export default function PatternProblemDrawer({
     setNewUrl("");
     setNewSolved(false);
     setNewApproaches([]);
-    setNewState("");
-    setNewTransition("");
-    setNewBaseCase("");
+    setNewNotes("");
     setShowNewNotes(false);
     setShowAddForm(false);
   };
@@ -406,7 +387,7 @@ export default function PatternProblemDrawer({
             </div>
           </div>
 
-          {/* Solved toggle + 3-line DP Notes toggle */}
+          {/* Solved toggle + Notes toggle */}
           <div className="flex items-center justify-between pt-1">
             <label className="flex items-center gap-2 text-xs text-[#8B9EB3] cursor-pointer">
               <input
@@ -421,36 +402,20 @@ export default function PatternProblemDrawer({
             <button
               type="button"
               onClick={() => setShowNewNotes(!showNewNotes)}
-              className="text-xs text-[#00F0FF] hover:text-[#00D4E3] flex items-center gap-1 cursor-pointer"
+              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
+                showNewNotes
+                  ? "bg-[#00F0FF]/15 border-[#00F0FF]/50 text-[#00F0FF]"
+                  : "bg-[#070B10] border-[#1B2838] text-[#00F0FF] hover:border-[#00F0FF]/40"
+              }`}
             >
-              <Layers className="w-3.5 h-3.5" />
-              {showNewNotes ? "Hide DP Notes" : "+ Add 3-Line DP Notes"}
+              <FileText className="w-3.5 h-3.5" />
+              Notes
             </button>
           </div>
 
           {showNewNotes && (
-            <div className="space-y-2 pt-2 border-t border-[#1B2838]">
-              <input
-                type="text"
-                value={newState}
-                onChange={(e) => setNewState(e.target.value)}
-                placeholder="State: e.g. dp[i] = max loot from 0..i"
-                className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
-              />
-              <input
-                type="text"
-                value={newTransition}
-                onChange={(e) => setNewTransition(e.target.value)}
-                placeholder="Transition: e.g. dp[i] = max(nums[i] + dp[i-2], dp[i-1])"
-                className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
-              />
-              <input
-                type="text"
-                value={newBaseCase}
-                onChange={(e) => setNewBaseCase(e.target.value)}
-                placeholder="Base Case: e.g. dp[0] = nums[0]"
-                className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] placeholder:text-[#5E7187] focus:outline-none focus:border-[#00F0FF]"
-              />
+            <div className="pt-2 border-t border-[#1B2838]">
+              <NotionNotesEditor value={newNotes} onChange={setNewNotes} />
             </div>
           )}
 
@@ -467,12 +432,9 @@ export default function PatternProblemDrawer({
       {/* Problems List */}
       <div className="space-y-3">
         {visibleProblems.map((problem) => {
-          const hasNotes = Boolean(
-            problem.dpNotes &&
-              (problem.dpNotes.state ||
-                problem.dpNotes.transition ||
-                problem.dpNotes.baseCase)
-          );
+          const notesText = getProblemNotesText(problem);
+          const hasNotes = notesText.trim().length > 0;
+          const noteLinesCount = hasNotes ? notesText.split("\n").length : 0;
           const isExpanded =
             expandedNotes[problem.id] ?? (hasNotes && blindRecall);
           const isEditingNotes = editingNotesForId === problem.id;
@@ -570,7 +532,7 @@ export default function PatternProblemDrawer({
                 </div>
               </div>
 
-              {/* Collapsible 3-Line DP State Notes Footer */}
+              {/* Collapsible Notion-style Notes Footer */}
               <div className="mt-3.5 pt-3 border-t border-[#1B2838] pl-8">
                 <div className="flex items-center justify-between">
                   <button
@@ -580,16 +542,21 @@ export default function PatternProblemDrawer({
                         [problem.id]: !isExpanded,
                       }))
                     }
-                    className="text-xs font-medium text-[#8B9EB3] hover:text-[#00F0FF] flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-medium text-[#8B9EB3] hover:text-[#00F0FF] flex items-center gap-1.5 cursor-pointer"
                   >
                     {isExpanded ? (
                       <ChevronDown className="w-3.5 h-3.5" />
                     ) : (
                       <ChevronRight className="w-3.5 h-3.5" />
                     )}
-                    3-Line DP State Notes
+                    <span>Notes</span>
+                    {hasNotes && (
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#070B10] border border-[#1B2838] text-[#5E7187]">
+                        {noteLinesCount} {noteLinesCount === 1 ? "line" : "lines"}
+                      </span>
+                    )}
                     {hasNotes && blindRecall && (
-                      <span className="ml-1 text-[11px] text-[#5E7187]">
+                      <span className="text-[11px] text-[#5E7187]">
                         (hover to peek)
                       </span>
                     )}
@@ -609,101 +576,35 @@ export default function PatternProblemDrawer({
                 {isExpanded && (
                   <div className="mt-2.5">
                     {isEditingNotes ? (
-                      <div className="space-y-2">
-                        <input
-                          type="text"
-                          value={editNotesDraft.state}
-                          onChange={(e) =>
-                            setEditNotesDraft((d) => ({
-                              ...d,
-                              state: e.target.value,
-                            }))
-                          }
-                          placeholder="State: dp[i] = ..."
-                          className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#00F0FF]"
-                        />
-                        <input
-                          type="text"
-                          value={editNotesDraft.transition}
-                          onChange={(e) =>
-                            setEditNotesDraft((d) => ({
-                              ...d,
-                              transition: e.target.value,
-                            }))
-                          }
-                          placeholder="Transition: dp[i] = ..."
-                          className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#00F0FF]"
-                        />
-                        <input
-                          type="text"
-                          value={editNotesDraft.baseCase}
-                          onChange={(e) =>
-                            setEditNotesDraft((d) => ({
-                              ...d,
-                              baseCase: e.target.value,
-                            }))
-                          }
-                          placeholder="Base Case: dp[0] = ..."
-                          className="w-full bg-[#070B10] border border-[#1B2838] rounded-lg px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#00F0FF]"
+                      <div className="space-y-2.5">
+                        <NotionNotesEditor
+                          value={editNotesDraft}
+                          onChange={setEditNotesDraft}
                         />
                         <div className="flex gap-2">
                           <button
                             onClick={() => saveEditedNotes(problem.id)}
-                            className="px-3.5 py-1.5 rounded-lg bg-[#00F0FF] text-[#070B10] text-xs font-bold cursor-pointer"
+                            className="px-4 py-1.5 rounded-lg bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] text-xs font-bold cursor-pointer"
                           >
                             Save Notes
                           </button>
                           <button
                             onClick={() => setEditingNotesForId(null)}
-                            className="px-2.5 py-1.5 text-xs text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
+                            className="px-3 py-1.5 text-xs text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
                           >
                             Cancel
                           </button>
                         </div>
                       </div>
                     ) : hasNotes ? (
-                      <div
-                        className={`rounded-xl bg-[#070B10] border border-[#1B2838] p-3.5 space-y-1.5 text-xs font-mono transition-all duration-200 ${
-                          blindRecall
-                            ? "blur-sm hover:blur-none select-none cursor-help"
-                            : ""
-                        }`}
-                      >
-                        {problem.dpNotes?.state && (
-                          <p className="text-[#8B9EB3]">
-                            <span className="text-[#00F0FF] font-bold">
-                              State:{" "}
-                            </span>
-                            <span className="text-[#F8FAFC]">
-                              {problem.dpNotes.state}
-                            </span>
-                          </p>
-                        )}
-                        {problem.dpNotes?.transition && (
-                          <p className="text-[#8B9EB3]">
-                            <span className="text-[#F8FAFC] font-bold">
-                              Transition:{" "}
-                            </span>
-                            <span className="text-[#F8FAFC]">
-                              {problem.dpNotes.transition}
-                            </span>
-                          </p>
-                        )}
-                        {problem.dpNotes?.baseCase && (
-                          <p className="text-[#8B9EB3]">
-                            <span className="text-[#00FF9D] font-bold">
-                              Base Case:{" "}
-                            </span>
-                            <span className="text-[#F8FAFC]">
-                              {problem.dpNotes.baseCase}
-                            </span>
-                          </p>
-                        )}
-                      </div>
+                      <NotionNotesViewer
+                        content={notesText}
+                        blurred={blindRecall}
+                      />
                     ) : (
                       <p className="text-xs text-[#5E7187] italic">
-                        No state notes added yet. Click &quot;Add Notes&quot; to
-                        record State, Transition, and Base Case.
+                        No notes added yet. Click &quot;Add Notes&quot; to write
+                        your takeaways, dry runs, or code snippets.
                       </p>
                     )}
                   </div>

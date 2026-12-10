@@ -44,7 +44,8 @@ export interface DsaProblem {
   solvedAt?: string;
   approaches: ApproachTag[];
   needsRevision?: boolean;
-  dpNotes?: DpStateNotes;
+  notes?: string; // Multi-line Notion-style problem notes
+  dpNotes?: DpStateNotes; // Legacy 3-line DP notes kept for backward compatibility
 }
 
 export interface PatternNode {
