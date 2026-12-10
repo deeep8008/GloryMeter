@@ -600,6 +600,19 @@ export default function PatternProblemDrawer({
                       <NotionNotesViewer
                         content={notesText}
                         blurred={blindRecall}
+                        onContentChange={(nextContent) =>
+                          persistNodeProblems(
+                            node.problems.map((p) =>
+                              p.id === problem.id
+                                ? {
+                                    ...p,
+                                    notes: nextContent.trim() || undefined,
+                                    dpNotes: undefined,
+                                  }
+                                : p
+                            )
+                          )
+                        }
                       />
                     ) : (
                       <p className="text-xs text-[#5E7187] italic">

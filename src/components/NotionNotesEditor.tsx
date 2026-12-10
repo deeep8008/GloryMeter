@@ -3,6 +3,12 @@
 import { useRef, useState } from "react";
 import { DsaProblem } from "@/lib/types";
 import {
+  CODE_LANGUAGES,
+  TOKEN_COLOR_CLASS,
+  normalizeCodeLanguage,
+  tokenizeCodeLine,
+} from "@/lib/syntaxHighlight";
+import {
   Heading1,
   Heading2,
   List,
@@ -12,9 +18,27 @@ import {
   Eye,
   PencilLine,
   Sparkles,
+  Copy,
+  Check,
 } from "lucide-react";
 
-const STARTER_TEMPLATE = `## Intuition & Pattern
+const CODE_LANG_STORAGE_KEY = "glorymeter_code_lang";
+
+function getPreferredCodeLang(): string {
+  if (typeof window === "undefined") return "python";
+  return normalizeCodeLanguage(
+    localStorage.getItem(CODE_LANG_STORAGE_KEY) || "python"
+  );
+}
+
+function setPreferredCodeLang(lang: string) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(CODE_LANG_STORAGE_KEY, normalizeCodeLanguage(lang));
+}
+
+function buildStarterTemplate(lang: string): string {
+  const commentPrefix = lang === "python" ? "#" : "//";
+  return `## Intuition & Pattern
 - 
 
 ## Key Logic / Transition
@@ -30,10 +54,11 @@ const STARTER_TEMPLATE = `## Intuition & Pattern
 - Time: O()
 - Space: O()
 
-\`\`\`cpp
-// Paste clean solution or core snippet here
+\`\`\`${lang}
+${commentPrefix} Paste clean solution or core snippet here
 \`\`\`
 `;
+}
 
 /**
  * Resolve problem notes from the new multi-line `notes` field or legacy `dpNotes`.
@@ -75,15 +100,117 @@ function renderInlineFormatting(text: string): React.ReactNode[] {
   });
 }
 
+function CodeBlockCard({
+  rawLang,
+  codeLines,
+  onChangeLang,
+}: {
+  rawLang: string;
+  codeLines: string[];
+  onChangeLang?: (newLang: string) => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const lang = normalizeCodeLanguage(rawLang);
+  const codeText = codeLines.join("\n");
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(codeText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <div className="my-2.5 rounded-xl bg-[#04070B] border border-[#1B2838] overflow-hidden">
+      {/* Code Block Header Bar */}
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#0E151F] border-b border-[#1B2838]">
+        {onChangeLang ? (
+          <select
+            value={lang}
+            onChange={(e) => onChangeLang(e.target.value)}
+            aria-label="Code language"
+            className="bg-[#070B10] border border-[#1B2838] hover:border-[#00F0FF]/50 rounded-md px-2 py-0.5 text-[11px] font-mono font-semibold text-[#00F0FF] focus:outline-none focus:border-[#00F0FF] cursor-pointer"
+          >
+            {CODE_LANGUAGES.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="text-[11px] font-mono font-semibold text-[#00F0FF]">
+            {CODE_LANGUAGES.find((l) => l.id === lang)?.label || lang}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="px-2 py-0.5 rounded-md hover:bg-[#141E2B] text-[11px] text-[#8B9EB3] hover:text-[#F8FAFC] flex items-center gap-1 cursor-pointer transition-colors"
+          title="Copy code"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3 h-3 text-[#00FF9D]" />
+              <span className="text-[#00FF9D]">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3 h-3" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Syntax-Highlighted Lines with Line Numbers */}
+      <pre className="p-3 text-xs font-mono overflow-x-auto leading-relaxed">
+        <code>
+          {codeLines.map((codeLine, lineIdx) => {
+            const tokens = tokenizeCodeLine(codeLine, lang);
+            return (
+              <div key={lineIdx} className="flex">
+                <span className="w-7 pr-3 text-right select-none text-[#5E7187]/70 flex-shrink-0">
+                  {lineIdx + 1}
+                </span>
+                <span className="flex-1 whitespace-pre">
+                  {tokens.length > 0 ? (
+                    tokens.map((tok, tIdx) => (
+                      <span key={tIdx} className={TOKEN_COLOR_CLASS[tok.kind]}>
+                        {tok.value}
+                      </span>
+                    ))
+                  ) : (
+                    " "
+                  )}
+                </span>
+              </div>
+            );
+          })}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
 export function NotionNotesViewer({
   content,
   blurred = false,
+  onContentChange,
 }: {
   content: string;
   blurred?: boolean;
+  onContentChange?: (nextContent: string) => void;
 }) {
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   const blocks: React.ReactNode[] = [];
+
+  const updateFenceLanguage = (fenceLineIndex: number, newLang: string) => {
+    if (!onContentChange) return;
+    setPreferredCodeLang(newLang);
+    const updatedLines = [...lines];
+    updatedLines[fenceLineIndex] = `\`\`\`${newLang}`;
+    onContentChange(updatedLines.join("\n"));
+  };
 
   let i = 0;
   while (i < lines.length) {
@@ -91,7 +218,8 @@ export function NotionNotesViewer({
 
     // Fenced code block ```...```
     if (line.trim().startsWith("```")) {
-      const lang = line.trim().slice(3).trim();
+      const fenceLineIdx = i;
+      const rawLang = line.trim().slice(3).trim();
       const codeLines: string[] = [];
       i++;
       while (i < lines.length && !lines[i].trim().startsWith("```")) {
@@ -99,19 +227,16 @@ export function NotionNotesViewer({
         i++;
       }
       blocks.push(
-        <div
-          key={`code-${i}`}
-          className="my-2 rounded-xl bg-[#04070B] border border-[#1B2838] overflow-hidden"
-        >
-          {lang && (
-            <div className="px-3 py-1 bg-[#0E151F] border-b border-[#1B2838] text-[10px] font-mono uppercase tracking-wider text-[#5E7187]">
-              {lang}
-            </div>
-          )}
-          <pre className="p-3 text-xs font-mono text-[#F8FAFC] overflow-x-auto leading-relaxed">
-            <code>{codeLines.join("\n")}</code>
-          </pre>
-        </div>
+        <CodeBlockCard
+          key={`code-${fenceLineIdx}`}
+          rawLang={rawLang}
+          codeLines={codeLines}
+          onChangeLang={
+            onContentChange
+              ? (nextLang) => updateFenceLanguage(fenceLineIdx, nextLang)
+              : undefined
+          }
+        />
       );
       i++;
       continue;
@@ -145,7 +270,10 @@ export function NotionNotesViewer({
       );
     } else if (trimmed.startsWith("# ")) {
       blocks.push(
-        <h2 key={`h1-${i}`} className="text-base font-extrabold text-[#F8FAFC] pt-2">
+        <h2
+          key={`h1-${i}`}
+          className="text-base font-extrabold text-[#F8FAFC] pt-2"
+        >
           {renderInlineFormatting(trimmed.slice(2))}
         </h2>
       );
@@ -174,7 +302,11 @@ export function NotionNotesViewer({
           >
             {checked ? "✓" : ""}
           </span>
-          <span className={checked ? "text-[#5E7187] line-through" : "text-[#8B9EB3]"}>
+          <span
+            className={
+              checked ? "text-[#5E7187] line-through" : "text-[#8B9EB3]"
+            }
+          >
             {renderInlineFormatting(trimmed.slice(6))}
           </span>
         </div>
@@ -186,7 +318,9 @@ export function NotionNotesViewer({
           className="flex items-start gap-2 text-xs text-[#8B9EB3] leading-relaxed pl-1"
         >
           <span className="text-[#00F0FF] mt-0.5 select-none">•</span>
-          <span className="flex-1">{renderInlineFormatting(trimmed.slice(2))}</span>
+          <span className="flex-1">
+            {renderInlineFormatting(trimmed.slice(2))}
+          </span>
         </div>
       );
     } else if (/^\d+\.\s+/.test(trimmed)) {
@@ -234,10 +368,13 @@ interface NotionNotesEditorProps {
 export default function NotionNotesEditor({
   value,
   onChange,
-  placeholder = "Write your Notion-style study notes here... (supports # Headings, - Bullets, - [ ] Checklists, > Callouts, ``` Code blocks — add 50-100+ lines freely)",
+  placeholder = "Write your Notion-style study notes here... (supports # Headings, - Bullets, - [ ] Checklists, > Callouts, ```python / ```cpp Code blocks — add 50-100+ lines freely)",
 }: NotionNotesEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [previewMode, setPreviewMode] = useState(false);
+  const [codeLang, setCodeLang] = useState<string>(() =>
+    getPreferredCodeLang()
+  );
 
   const lineCount = value ? value.split("\n").length : 0;
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
@@ -266,6 +403,12 @@ export default function NotionNotesEditor({
       const cursor = start + insertText.length - suffix.length;
       el.setSelectionRange(cursor, cursor);
     });
+  };
+
+  const handleLangChange = (nextLang: string) => {
+    const normalized = normalizeCodeLanguage(nextLang);
+    setCodeLang(normalized);
+    setPreferredCodeLang(normalized);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -306,15 +449,29 @@ export default function NotionNotesEditor({
             icon={<Quote className="w-3.5 h-3.5" />}
           />
           <ToolbarBtn
-            onClick={() => insertSnippet("```cpp\n", "\n```", true)}
-            title="Code Block"
+            onClick={() => insertSnippet(`\`\`\`${codeLang}\n`, "\n\`\`\`", true)}
+            title={`Insert ${CODE_LANGUAGES.find((l) => l.id === codeLang)?.label || codeLang} Code Block`}
             icon={<Code2 className="w-3.5 h-3.5" />}
           />
+
+          <select
+            value={codeLang}
+            onChange={(e) => handleLangChange(e.target.value)}
+            aria-label="Default code block language"
+            title="Code block language"
+            className="ml-1 bg-[#070B10] border border-[#1B2838] hover:border-[#00F0FF]/50 rounded-md px-2 py-1 text-[11px] font-mono text-[#00F0FF] focus:outline-none focus:border-[#00F0FF] cursor-pointer"
+          >
+            {CODE_LANGUAGES.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
 
           {!value.trim() && (
             <button
               type="button"
-              onClick={() => onChange(STARTER_TEMPLATE)}
+              onClick={() => onChange(buildStarterTemplate(codeLang))}
               className="ml-1 px-2 py-1 rounded-md bg-[#00F0FF]/10 hover:bg-[#00F0FF]/20 border border-[#00F0FF]/30 text-[#00F0FF] text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
               title="Insert structured DSA study note template"
             >
@@ -351,7 +508,10 @@ export default function NotionNotesEditor({
       {previewMode ? (
         <div className="p-3">
           {value.trim() ? (
-            <NotionNotesViewer content={value} />
+            <NotionNotesViewer
+              content={value}
+              onContentChange={onChange}
+            />
           ) : (
             <p className="text-xs text-[#5E7187] italic py-10 text-center">
               Nothing written yet. Switch back to Edit to start taking notes.
@@ -372,7 +532,9 @@ export default function NotionNotesEditor({
 
       {/* Notion-style Footer Status Bar */}
       <div className="flex items-center justify-between px-3.5 py-1.5 bg-[#0B1017] border-t border-[#1B2838] text-[11px] text-[#5E7187] font-mono">
-        <span>Markdown supported (# Heading, - Bullet, ``` Code, &gt; Callout)</span>
+        <span>
+          Markdown supported (# Heading, - Bullet, ```{codeLang}, &gt; Callout)
+        </span>
         <span>
           {lineCount} {lineCount === 1 ? "line" : "lines"} · {wordCount} words
         </span>
