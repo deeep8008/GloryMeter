@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useRef, useSyncExternalStore } from "react";
+import {
+  useState,
+  useRef,
+  useSyncExternalStore,
+  useEffect,
+  useCallback,
+} from "react";
 import { DsaTopic, Playlist } from "@/lib/types";
 import {
   getPlaylists,
@@ -10,7 +16,18 @@ import {
   deleteDsaTopic as removeDsaTopic,
   exportBackup,
   importBackup,
+  clearLocalVaultData,
+  LOCAL_CHANGE_EVENT,
 } from "@/lib/store";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import {
+  SyncStatus,
+  clearCloudSyncMeta,
+  getCloudSyncMeta,
+  pullVaultFromCloud,
+  pushVaultToCloud,
+  syncVaultOnSession,
+} from "@/lib/cloudSync";
 import { getTopicStats } from "@/lib/dsaSeed";
 import { formatTotalTime, parseDurationToSeconds, generateId } from "@/lib/youtube";
 import AddPlaylist from "@/components/AddPlaylist";
@@ -19,6 +36,7 @@ import PlaylistView from "@/components/PlaylistView";
 import DsaTopicCard from "@/components/DsaTopicCard";
 import DsaTopicTreeView from "@/components/DsaTopicTreeView";
 import PatternProblemDrawer from "@/components/PatternProblemDrawer";
+import CloudSyncModal from "@/components/CloudSyncModal";
 import {
   Plus,
   Trophy,
@@ -31,6 +49,9 @@ import {
   Upload,
   CheckCircle2,
   Star,
+  Cloud,
+  CloudOff,
+  RefreshCw,
 } from "lucide-react";
 
 type HomeTab = "playlists" | "dsa";
@@ -59,6 +80,174 @@ export default function Home() {
     type: "ok" | "err";
     text: string;
   } | null>(null);
+
+  // Optional Cloud Sync state (Local-first by default)
+  const [cloudUser, setCloudUser] = useState<{
+    id: string;
+    email: string;
+  } | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() =>
+    isSupabaseConfigured() ? "local_only" : "not_configured"
+  );
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(
+    () => getCloudSyncMeta()?.lastSyncedAt ?? null
+  );
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [showSyncModal, setShowSyncModal] = useState(false);
+  const cloudUserRef = useRef<{ id: string; email: string } | null>(null);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const syncedSessionUserRef = useRef<string | null>(null);
+
+  const runSessionSync = useCallback(async (userId: string) => {
+    setSyncStatus("syncing");
+    setSyncError(null);
+    try {
+      const result = await syncVaultOnSession(userId);
+      setPlaylists(result.playlists);
+      setDsaTopics(result.dsaTopics);
+      setLastSyncedAt(result.updatedAt);
+      setSyncStatus("synced");
+    } catch (err) {
+      setSyncError(
+        err instanceof Error ? err.message : "Failed to sync cloud vault."
+      );
+      setSyncStatus("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleLocalChange = (event: Event) => {
+      const custom = event as CustomEvent<{ source?: string }>;
+      if (custom.detail?.source !== "local") return;
+      const activeUser = cloudUserRef.current;
+      if (!activeUser) return;
+
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      setSyncStatus("syncing");
+      setSyncError(null);
+
+      syncTimerRef.current = setTimeout(async () => {
+        try {
+          const pushed = await pushVaultToCloud(activeUser.id);
+          setLastSyncedAt(pushed.updatedAt);
+          setSyncStatus("synced");
+        } catch (err) {
+          setSyncError(
+            err instanceof Error ? err.message : "Auto-sync failed."
+          );
+          setSyncStatus("error");
+        }
+      }, 900);
+    };
+
+    window.addEventListener(LOCAL_CHANGE_EVENT, handleLocalChange);
+
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      return () => {
+        window.removeEventListener(LOCAL_CHANGE_EVENT, handleLocalChange);
+        if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      };
+    }
+
+    let cancelled = false;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (cancelled) return;
+      const sessionUser = data.session?.user;
+      if (sessionUser) {
+        const nextUser = {
+          id: sessionUser.id,
+          email: sessionUser.email || "Signed-in user",
+        };
+        cloudUserRef.current = nextUser;
+        setCloudUser(nextUser);
+        if (syncedSessionUserRef.current !== sessionUser.id) {
+          syncedSessionUserRef.current = sessionUser.id;
+          void runSessionSync(sessionUser.id);
+        }
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session?.user) {
+        cloudUserRef.current = null;
+        syncedSessionUserRef.current = null;
+        setCloudUser(null);
+        setSyncStatus("local_only");
+        setSyncError(null);
+        return;
+      }
+
+      if (event === "SIGNED_IN") {
+        const nextUser = {
+          id: session.user.id,
+          email: session.user.email || "Signed-in user",
+        };
+        cloudUserRef.current = nextUser;
+        setCloudUser(nextUser);
+        if (syncedSessionUserRef.current !== session.user.id) {
+          syncedSessionUserRef.current = session.user.id;
+          void runSessionSync(session.user.id);
+        }
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener(LOCAL_CHANGE_EVENT, handleLocalChange);
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      subscription.unsubscribe();
+    };
+  }, [runSessionSync]);
+
+  const handleManualSyncNow = async () => {
+    if (!cloudUser) return;
+    setSyncStatus("syncing");
+    setSyncError(null);
+    const res = await pushVaultToCloud(cloudUser.id);
+    setLastSyncedAt(res.updatedAt);
+    setSyncStatus("synced");
+  };
+
+  const handlePullCloud = async () => {
+    if (!cloudUser) return;
+    setSyncStatus("syncing");
+    setSyncError(null);
+    const res = await pullVaultFromCloud(cloudUser.id);
+    if (res) {
+      setPlaylists(res.playlists);
+      setDsaTopics(res.dsaTopics);
+      setLastSyncedAt(res.updatedAt);
+    }
+    setSyncStatus("synced");
+  };
+
+  const handleSignOut = async (clearLocal: boolean) => {
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    clearCloudSyncMeta();
+    cloudUserRef.current = null;
+    syncedSessionUserRef.current = null;
+    setCloudUser(null);
+    setLastSyncedAt(null);
+    setSyncError(null);
+    setSyncStatus(isSupabaseConfigured() ? "local_only" : "not_configured");
+    if (clearLocal) {
+      clearLocalVaultData();
+      setPlaylists([]);
+      setDsaTopics(getDsaTopics());
+      setSelectedId(null);
+      setSelectedTopicId(null);
+      setSelectedNodeId(null);
+    }
+    setShowSyncModal(false);
+  };
 
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -360,6 +549,39 @@ export default function Home() {
                 onChange={handleImportFile}
                 className="hidden"
               />
+
+              <button
+                onClick={() => setShowSyncModal(true)}
+                className={`px-3 py-2 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                  cloudUser
+                    ? syncStatus === "error"
+                      ? "bg-[#0E151F] border-danger/50 text-danger hover:bg-[#141E2B]"
+                      : "bg-[#0E151F] border-[#00FF9D]/40 text-[#00FF9D] hover:border-[#00FF9D] hover:bg-[#141E2B]"
+                    : "bg-[#0E151F] hover:bg-[#141E2B] border-[#1B2838] hover:border-[#00F0FF]/40 text-[#8B9EB3] hover:text-[#F8FAFC]"
+                }`}
+                title={
+                  cloudUser
+                    ? `Cloud Sync (${cloudUser.email})`
+                    : "Local-only mode active · Click for optional Cloud Sync"
+                }
+              >
+                {cloudUser ? (
+                  syncStatus === "syncing" ? (
+                    <RefreshCw className="w-3.5 h-3.5 text-[#00F0FF] animate-spin" />
+                  ) : (
+                    <Cloud className="w-3.5 h-3.5 text-[#00FF9D]" />
+                  )
+                ) : (
+                  <CloudOff className="w-3.5 h-3.5 text-[#5E7187]" />
+                )}
+                {cloudUser
+                  ? syncStatus === "syncing"
+                    ? "Syncing..."
+                    : syncStatus === "error"
+                    ? "Sync Error"
+                    : "Cloud Synced"
+                  : "Local Only"}
+              </button>
             </div>
           </div>
 
@@ -589,10 +811,30 @@ export default function Home() {
         {/* Footer */}
         <div className="text-center mt-12 pb-8">
           <p className="text-xs text-[#5E7187]">
-            GloryMeter — your data stays strictly in your browser
+            {cloudUser ? (
+              <>
+                GloryMeter — synced to{" "}
+                <span className="text-[#00FF9D]">{cloudUser.email}</span> (local
+                copy cached in browser)
+              </>
+            ) : (
+              "GloryMeter — Local Mode: your data stays strictly in your browser (Cloud Sync optional)"
+            )}
           </p>
         </div>
       </div>
+
+      <CloudSyncModal
+        open={showSyncModal}
+        onClose={() => setShowSyncModal(false)}
+        user={cloudUser}
+        syncStatus={syncStatus}
+        lastSyncedAt={lastSyncedAt}
+        syncError={syncError}
+        onSyncNow={handleManualSyncNow}
+        onPullCloud={handlePullCloud}
+        onSignOut={handleSignOut}
+      />
     </main>
   );
 }
