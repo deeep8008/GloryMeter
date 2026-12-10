@@ -121,3 +121,24 @@ body {
 .tooltip:hover::after {
   opacity: 1;
 }
+
+/* KaTeX & Notes Markdown styling */
+.notes-markdown .katex {
+  color: #F8FAFC;
+  font-size: 0.95em;
+}
+
+.notes-markdown .katex-display {
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.75rem;
+  background: #0E151F;
+  border: 1px solid #1B2838;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.notes-markdown .katex-display > .katex {
+  color: #00FF9D;
+}
+
