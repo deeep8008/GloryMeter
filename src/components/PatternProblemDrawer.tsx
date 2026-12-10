@@ -70,7 +70,6 @@ export default function PatternProblemDrawer({
   // Expanded Notes per problem ID
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
   const [editingNotesForId, setEditingNotesForId] = useState<string | null>(null);
-  const [editNotesDraft, setEditNotesDraft] = useState("");
 
   // Add Problem Form state
   const [newTitle, setNewTitle] = useState("");
@@ -165,19 +164,28 @@ export default function PatternProblemDrawer({
   const startEditNotes = (problem: DsaProblem) => {
     setEditingNotesForId(problem.id);
     setExpandedNotes((prev) => ({ ...prev, [problem.id]: true }));
-    setEditNotesDraft(getProblemNotesText(problem));
   };
 
-  const saveEditedNotes = (problemId: string) => {
-    const trimmed = editNotesDraft.trim();
+  const updateProblemNotesLive = (problemId: string, nextContent: string) => {
     persistNodeProblems(
       node.problems.map((p) =>
         p.id === problemId
-          ? { ...p, notes: trimmed || undefined, dpNotes: undefined }
+          ? { ...p, notes: nextContent, dpNotes: undefined }
           : p
       )
     );
-    setEditingNotesForId(null);
+  };
+
+  const finishEditingNotes = (problemId: string) => {
+    const target = node.problems.find((p) => p.id === problemId);
+    if (target && target.notes !== undefined && target.notes.trim() === "") {
+      persistNodeProblems(
+        node.problems.map((p) =>
+          p.id === problemId ? { ...p, notes: undefined, dpNotes: undefined } : p
+        )
+      );
+    }
+    setEditingNotesForId((cur) => (cur === problemId ? null : cur));
   };
 
   const handleAddProblem = () => {
@@ -562,7 +570,19 @@ export default function PatternProblemDrawer({
                     )}
                   </button>
 
-                  {!isEditingNotes && (
+                  {isEditingNotes ? (
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-[11px] font-mono text-[#00FF9D]">
+                        Saved live
+                      </span>
+                      <button
+                        onClick={() => finishEditingNotes(problem.id)}
+                        className="px-2.5 py-0.5 rounded-md bg-[#00F0FF] text-[#070B10] text-[11px] font-bold cursor-pointer"
+                      >
+                        Done
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       onClick={() => startEditNotes(problem)}
                       className="text-xs text-[#5E7187] hover:text-[#00F0FF] flex items-center gap-1 cursor-pointer"
@@ -576,49 +596,30 @@ export default function PatternProblemDrawer({
                 {isExpanded && (
                   <div className="mt-2.5">
                     {isEditingNotes ? (
-                      <div className="space-y-2.5">
-                        <NotionNotesEditor
-                          value={editNotesDraft}
-                          onChange={setEditNotesDraft}
-                        />
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => saveEditedNotes(problem.id)}
-                            className="px-4 py-1.5 rounded-lg bg-[#00F0FF] hover:bg-[#00D4E3] text-[#070B10] text-xs font-bold cursor-pointer"
-                          >
-                            Save Notes
-                          </button>
-                          <button
-                            onClick={() => setEditingNotesForId(null)}
-                            className="px-3 py-1.5 text-xs text-[#8B9EB3] hover:text-[#F8FAFC] cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
+                      <NotionNotesEditor
+                        value={notesText}
+                        onChange={(nextVal) =>
+                          updateProblemNotesLive(problem.id, nextVal)
+                        }
+                        autoFocus
+                        onBlurEditor={() => finishEditingNotes(problem.id)}
+                      />
                     ) : hasNotes ? (
                       <NotionNotesViewer
                         content={notesText}
                         blurred={blindRecall}
                         onContentChange={(nextContent) =>
-                          persistNodeProblems(
-                            node.problems.map((p) =>
-                              p.id === problem.id
-                                ? {
-                                    ...p,
-                                    notes: nextContent.trim() || undefined,
-                                    dpNotes: undefined,
-                                  }
-                                : p
-                            )
-                          )
+                          updateProblemNotesLive(problem.id, nextContent)
                         }
+                        onStartEditNotes={() => startEditNotes(problem)}
                       />
                     ) : (
-                      <p className="text-xs text-[#5E7187] italic">
-                        No notes added yet. Click &quot;Add Notes&quot; to write
-                        your takeaways, dry runs, or code snippets.
-                      </p>
+                      <div
+                        onClick={() => startEditNotes(problem)}
+                        className="rounded-xl bg-[#070B10] border border-dashed border-[#1B2838] hover:border-[#00F0FF]/50 px-4 py-3 text-xs text-[#5E7187] hover:text-[#8B9EB3] italic cursor-text transition-colors"
+                      >
+                        Click here to start typing Notion-style notes or code...
+                      </div>
                     )}
                   </div>
                 )}
