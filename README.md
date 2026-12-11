@@ -2,12 +2,13 @@
 
 # ⚡ GloryMeter
 
-### *Track your playlist grind. Conquer watch hours. Achieve pure glory.*
+### *Track your YouTube playlist grind & master DSA patterns in one tactical dark workspace.*
 
-[![Live Website](https://img.shields.io/badge/Live%20Demo-glorymeter.vercel.app-8b5cf6?style=for-the-badge&logo=vercel&logoColor=white)](https://glorymeter.vercel.app)
-[![Next.js](https://img.shields.io/badge/Next.js%2016-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Live Website](https://img.shields.io/badge/Live%20Demo-glorymeter.vercel.app-00F0FF?style=for-the-badge&logo=vercel&logoColor=070B10)](https://glorymeter.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js%2016-0E151F?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-0E151F?style=for-the-badge&logo=typescript&logoColor=00F0FF)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-0E151F?style=for-the-badge&logo=tailwind-css&logoColor=00FF9D)](https://tailwindcss.com)
+[![Supabase Optional](https://img.shields.io/badge/Cloud_Sync-Optional_Supabase-0E151F?style=for-the-badge&logo=supabase&logoColor=00FF9D)](./supabase/schema.sql)
 
 <br />
 
@@ -19,75 +20,56 @@
 
 ## 🎯 About GloryMeter
 
-Most people bookmark 60-video YouTube playlists (DSA, Web Dev, System Design, Machine Learning) and abandon them by video 4. 
+Most developers bookmark 60-video YouTube playlists and solve scattered DSA problems without seeing how patterns connect—or where their daily consistency stands.
 
-**GloryMeter** is built for solo grinders who want to turn tutorial hell into an addictive, documented gauntlet. Paste any YouTube playlist, set a deadline (e.g. *conquer 45 videos in 15 days*), log daily completions, and unlock continuous dopamine feedback as you climb the ranks.
+**GloryMeter** combines a **YouTube Playlist Gauntlet** and an interactive **DSA Pattern Skill Tree** into a fast, local-first **"Tactical Cyber-Cyan & Electric Mint"** workspace designed for daily execution.
 
 ---
 
-## ✨ Features
+## ✨ Core Features
 
-### 1. 🎯 Direct YouTube Playlist Extraction
-- Paste any YouTube playlist URL or ID.
-- Fetches all video titles, durations, thumbnails, and channel info server-side — **zero YouTube API keys required**.
-- **Auto-corrector:** Automatically detects and fixes URL font confusion (like uppercase `I` vs lowercase `l`).
-- Direct 1-click YouTube launch icon on every video row.
+### 1. 📺 YouTube Playlist Tracker & Dopamine Engine
+- **Zero-API-Key Extraction:** Paste any YouTube playlist URL or ID to fetch titles, durations, thumbnails, and channel info server-side via `/api/playlist` (with URL font auto-correction and 1-click YouTube video launch icons).
+- **Deadline Pacing & Watch-Time Engine:** Set target days (e.g., *45 videos in 15 days*), track daily pace, and watch cumulative watch time climb (`Hours Conquered`).
+- **GitHub-Style Grind Heatmap:** 10-week visual activity grid tracking daily completions and highlighting your personal best day.
+- **RPG Rank Progression:** Climb from **Rank E: The Initiate** (`0–24%`) up to **Rank S+: Glory Achieved** (`100%`) with Web Audio mechanical feedback and `canvas-confetti` celebrations.
+- **Proof of Grind & Brain Dump Vault:** Add 1-line takeaways per video, export Markdown notes via the **Knowledge Vault**, or download a high-res PNG trophy card (`html-to-image`).
 
-### 2. 🟩 GitHub-Style Grind Heatmap
-- Visual 10-week activity matrix right inside your playlist.
-- Every completed video colors the matrix cells.
-- Highlights your **Best Day record** (e.g. `🔥 Best: 5 vids/day`) and overall consistency.
+### 2. 🌳 Interactive DSA Pattern Skill Tree
+- **Visual Node Roadmap:** Custom curved SVG node-tree layout branching from topic root down through custom pattern nodes (pre-seeded with a **Dynamic Programming** topic and 9 core pattern branches).
+- **State-Driven Visual Hierarchy:**
+  - `0%` unstarted branches recede in muted obsidian slate.
+  - `1–99%` in-progress nodes and SVG connectors illuminate in **Electric Cyan (`#00F0FF`)**.
+  - `100%` mastered nodes glow in **Neon Mint (`#00FF9D`)**.
+- **Full-Screen Pattern Workspace:** Click any branch to log problems with LeetCode links, solved status, approach tags (`Top-Down`, `Bottom-Up`, `Space-Optimized`), **Needs Revision** ★ filter, and **Blind Recall** blur mode.
 
-### 3. ⚔️ RPG Rank & Tier Progression
-Watch your title upgrade as your completion percentage climbs:
-- `0% - 24%` → 🥉 **Rank E: The Initiate** *(“The journey of a thousand hours begins with one video”)*
-- `25% - 49%` → ⚔️ **Rank C: Grind Soldier** *(“Momentum unlocked. Keep swinging”)*
-- `50% - 74%` → 🔥 **Rank B: Discipline Demon** *(“Halfway through the gauntlet. No excuses”)*
-- `75% - 99%` → 💎 **Rank A: Ascended Master** *(“Glory is within striking distance”)*
-- `100%` → 👑 **Rank S+: Glory Achieved** *(“Certified Grind Conqueror”)*
+### 3. 📝 Notion-Style Markdown, KaTeX Math & Inline Code Editor
+- **Rich Study Notes Renderer:** Powered by `react-markdown`, `remark-gfm`, `remark-math`, and `rehype-katex` for bordered tables, checklists, callouts, nested bold code (e.g. **`check(i, i)`**), and LaTeX complexity formulas like `$O(n^2)$` or `$n \times n$`.
+- **LLM Copy-Paste Normalization:** Automatically repairs split Markdown table rows containing `<br>` + blank lines (common when pasting from AI assistants) without breaking C++/Java generics like `vector<int>`.
+- **Syntax-Highlighted Code Blocks:** Custom tokenizer supporting **Python, C++, Java, JavaScript, TypeScript, Go, and Rust** with live language switching, copy button, and **click-to-edit code blocks** directly inside rendered notes (with real-time auto-save).
 
-### 4. ⏱️ "Hours of Life Conquered" Watch-Time Engine
-- Automatically parses durations into cumulative watch time.
-- See your real grind impact: e.g. `14h 28m / 36h 10m Conquered`.
-- Aggregates your lifetime study hours across all playlists on the dashboard.
-
-### 5. 🧾 Shareable "Proof of Grind" Trophy Card
-- Generates a high-res, luxury dark aesthetic achievement card.
-- Displays Playlist, Verified Timestamp, Watch Hours Conquered, Final Rank, and Streak.
-- **1-Click Download as PNG** (`html-to-image`) ready to flex on X/Twitter, LinkedIn, or Discord.
-- Pre-formatted "Copy Flex Text" button.
-
-### 6. 📝 1-Line "Brain Dump" & Knowledge Vault
-- Tap the message icon next to any video to jot down a 1-sentence key takeaway while studying.
-- Open the **🧠 Knowledge Vault** modal to search, review, or copy your complete study cheatsheet in Markdown format with one click.
-
-### 7. 🔊 Sensory Audio Punch & Confetti
-- **Mechanical Web Audio feedback:** Crisp mechanical tick/pop on checkmarks using zero-dependency browser Web Audio API.
-- **Ascending chime:** Level-up audio cue when hitting rank milestones.
-- **Glory celebration:** Screen-wide golden confetti burst (`canvas-confetti`) when you hit 100%.
-
-### 8. 🔒 100% Client-Side Privacy
-- No accounts, no sign-ups, no tracking cookies.
-- All playlist configurations, progress states, and notes are stored strictly in your browser's `localStorage`.
+### 4. 🔒 Local-First Privacy + JSON Backup + Optional Cloud Sync
+- **Browser-Only by Default:** Opens straight into **Local Mode (`localStorage`)**—no account required, no tracking, and zero login friction.
+- **1-Click JSON Backup:** Export and restore all playlists, custom DSA trees, and problem notes locally via JSON files.
+- **Optional Supabase Cloud Sync:** Sign in optionally (Email & Password or Magic Link) to sync across devices with Postgres Row-Level Security (`auth.uid() = user_id`), debounced auto-sync, conflict-free merging, and a **Sign Out & Clear Local Copy** option for shared PCs.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router, Turbopack)
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router, Turbopack) & React 19
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Graphics Export:** [`html-to-image`](https://github.com/bubkoo/html-to-image)
-- **Effects:** [`canvas-confetti`](https://github.com/catdad/canvas-confetti)
-- **Audio Engine:** Native Browser Web Audio API (Synthesizer)
+- **Styling & Motion:** [Tailwind CSS v4](https://tailwindcss.com/), [Framer Motion](https://www.framer.com/motion/), [Lucide React](https://lucide.dev/)
+- **Notes & Math Engine:** `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, `katex`
+- **Exports & Feedback:** `html-to-image`, `canvas-confetti`, Native Web Audio API
+- **Optional Cloud Sync:** `@supabase/supabase-js` (Supabase Auth + Postgres JSONB with RLS)
 - **Hosting:** [Vercel](https://vercel.com)
 
 ---
 
 ## 💻 Local Development
 
-Clone the repo and run the dev server locally:
+GloryMeter runs **100% locally out of the box** without configuring any database or API keys:
 
 ```bash
 # 1. Clone the repository
@@ -107,7 +89,21 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## ☁️ Enabling Optional Cloud Sync (Supabase)
+
+If you want multi-device sync in addition to Local Mode:
+
+1. Create a free project on [Supabase](https://supabase.com).
+2. Open the **SQL Editor** and run [`supabase/schema.sql`](./supabase/schema.sql) to create the `glorymeter_vaults` table and Row-Level Security policies.
+3. Add these environment variables to `.env.local` (and Vercel Project Settings if deploying):
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
+
+---
+
 ## 🌐 Live URL
 
 👉 **[https://glorymeter.vercel.app](https://glorymeter.vercel.app)**
-
